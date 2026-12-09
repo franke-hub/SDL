@@ -1,7 +1,7 @@
 #!/bin/bash
 ##----------------------------------------------------------------------------
 ##
-##       Copyright (C) 2018-2025 Frank Eskesen.
+##       Copyright (C) 2018-2026 Frank Eskesen.
 ##
 ##       This file is free content, distributed under the MIT license.
 ##       (See accompanying file LICENSE.MIT or the original contained
@@ -17,7 +17,7 @@
 ##       Remove and shred a file.
 ##
 ## Last change date-
-##       2025/08/14
+##       2026/11/30
 ##
 ## Usage-
 ##       remove [filename ...]
@@ -58,18 +58,20 @@ fi
 rc=0
 for i in "$@"
 do
-  if [[ -h $i ]] ; then
-    echo "File '$i' is a link, try '$REMOVE' instead" 1>&2
-    rc=1
-  elif [[ -d $i ]] ; then
-    echo "File: '$i' is a directory" 1>&2
-    rc=1
-  elif [[ ! -w $i ]] ; then
-    echo "File: '$i' is not writable (or else it doesn't exist)" 1>&2
-    rc=1
-  else
-    $REMOVE $OPTS $i
-    [[ $rc != 0 ]] && rc=$?
+  if [[ -e $i ]] ; then
+    if [[ -h $i ]] ; then
+      echo "File '$i' is a link, try '$REMOVE' instead" 1>&2
+      rc=1
+    elif [[ -d $i ]] ; then
+      echo "File: '$i' is a directory" 1>&2
+      rc=1
+    elif [[ ! -w $i ]] ; then
+      echo "File: '$i' is not writable" 1>&2
+      rc=1
+    else
+      $REMOVE $OPTS $i
+      [[ $rc != 0 ]] && rc=$?
+    fi
   fi
 
   [[ $rc != 0 ]] && exit $rc
