@@ -106,7 +106,7 @@ spins waiting for thread one to release the SHR_latch.
 (recursively). Because the reservation is held, that attempt spins too.
 
 Thread one is now waiting on thread two, and thread two is waiting on
-thread one — hence the restriction against recursively holding a SHR_latch.
+thread one -- hence the restriction against recursively holding a SHR_latch.
 
 ---
 #### <a id="try_reserve">bool pub::XCL_latch::try_reserve();</a>
@@ -144,7 +144,7 @@ exclusively.
 
 If the reservation can't be obtained, upgrade returns FALSE and takes no
 other action. In that case the application *MUST* still invoke
-SHR_latch::unlock to release its shared hold — recovery beyond that is
+SHR_latch::unlock to release its shared hold -- recovery beyond that is
 application-dependent, typically some form of transaction retry. (A
 subsequent XCL_latch::lock is a separate operation, not a continuation of
 the upgrade, and may or may not be the appropriate next step.)

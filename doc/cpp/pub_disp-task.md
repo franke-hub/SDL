@@ -17,7 +17,7 @@
 //       Dispatch.h reference manual: Task
 //
 // Last change date-
-//       2026/10/07
+//       2026/11/06
 //
 -------------------------------------------------------------------------- -->
 ###### Defined in header <pub/Dispatch.h>
@@ -52,10 +52,20 @@ Use [Disp::post](./pub_disp-disp.md#post) rather than
 [Item::post](./pub_disp-item.md#post) to complete such work Items.
 
 ---
+#### <a id="debug">virtual void pub::dispatch::Task::debug(const char* info= "") const;</a>
+
+A debugging display of the Task's fields.
+`info` is an optional caller-supplied identifying string included in the
+display.
+
+---
 #### <a id="enqueue">void pub::dispatch::Task::enqueue(Item* item);</a>
 
-Enqueues the work `item` onto this Task's work queue, scheduling the Task
-if it isn't already running.
+Enqueues the work `item` onto this Task's work queue.
+If the Task is idle, it is scheduled.
+If it is already scheduled or running, the `item` is processed by the same
+WorkerThread, after the work Items already enqueued. (FIFO order is
+preserved.)
 This operation is thread safe and lock free.
 Any number of threads may simultaneously enqueue work Items.
 

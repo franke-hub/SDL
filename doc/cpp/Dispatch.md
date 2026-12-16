@@ -17,7 +17,7 @@
 //       Dispatch.h reference manual (overview)
 //
 // Last change date-
-//       2026/10/07
+//       2026/11/06
 //
 -------------------------------------------------------------------------- -->
 ###### Defined in header <pub/Dispatch.h>
@@ -31,6 +31,8 @@ Usage notes:
 - All Dispatch objects are defined in namespace `pub::dispatch`.
 - A Task processes its work Items one at a time, in the order they were
 enqueued. Any number of threads may enqueue Items without locking.
+An Item enqueued while the Task is scheduled or running is processed by
+the same WorkerThread, preserving FIFO order.
 - A work Item completes when its `post` method is invoked. If the Item has a
 Done object, that object's `done` method is then invoked. Otherwise, the Item
 is deleted.
@@ -53,6 +55,7 @@ All Disp methods are static. There is no constructor.
 | Method | Purpose |
 |--------|---------|
 | [cancel](./pub_disp-disp.md#cancel) | Cancel a delay. |
+| [debug](./pub_disp-disp.md#debug) | Debugging display. |
 | [delay](./pub_disp-disp.md#delay) | Complete a work Item after a delay. |
 | [enqueue](./pub_disp-disp.md#enqueue) | Enqueue a work Item onto a Task. |
 | [post](./pub_disp-disp.md#post) | Complete a work Item using an internal Task. |
@@ -63,6 +66,7 @@ All Disp methods are static. There is no constructor.
 | Method | Purpose |
 |--------|---------|
 | [destructor](./pub_disp-task.md#destructor) | Delete the Task, after all enqueued Items complete. |
+| [debug](./pub_disp-task.md#debug) | Debugging display. |
 | [enqueue](./pub_disp-task.md#enqueue) | Enqueue a work Item onto this Task. |
 | [is_running](./pub_disp-task.md#is_running) | Test: is the Task (instantaneously) running? |
 | [work](./pub_disp-task.md#work) | Process a work Item. **Override this method.** |
@@ -78,6 +82,7 @@ All Disp methods are static. There is no constructor.
 | Method | Purpose |
 |--------|---------|
 | [constructor](./pub_disp-item.md#constructor) | Create a work Item. |
+| [debug](./pub_disp-item.md#debug) | Debugging display. |
 | [post](./pub_disp-item.md#post) | Complete the work Item. |
 
 <!-- ===================================================================== -->

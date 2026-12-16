@@ -17,7 +17,7 @@
 //       Dispatch.h reference manual: Item
 //
 // Last change date-
-//       2026/10/07
+//       2026/11/06
 //
 -------------------------------------------------------------------------- -->
 ###### Defined in header <pub/Dispatch.h>
@@ -80,6 +80,13 @@ If `nullptr`, the Item is deleted when it's posted.
 
 Creates a work Item, initializing the specified fields.
 Unspecified fields have their default values.
+
+---
+#### <a id="debug">virtual void pub::dispatch::Item::debug(const char* info= "") const;</a>
+
+A debugging display of the Item's fields.
+`info` is an optional caller-supplied identifying string included in the
+display.
 
 ---
 #### <a id="post">void pub::dispatch::Item::post(int cc= 0);</a>

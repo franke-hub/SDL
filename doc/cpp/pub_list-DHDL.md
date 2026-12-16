@@ -17,7 +17,7 @@
 //       List.h reference manual: DHDL_list<T>
 //
 // Last change date-
-//       2026/10/07
+//       2026/11/06
 //
 -------------------------------------------------------------------------- -->
 ###### Defined in header <pub/List.h>
@@ -27,7 +27,7 @@ See also: [`DHDL_list<T>::iterator`](./pub_list-DHDL_iter.md)
 
 #### Definition: "link set"
 A link set is a set of links bounded by a head and a tail link.
-While a DHDL_list<T> contains an entire link set, portions of the list
+While a DHDL_list\<T> contains an entire link set, portions of the list
 comprise a link set as long as the head link precedes the tail link in the
 List.
 

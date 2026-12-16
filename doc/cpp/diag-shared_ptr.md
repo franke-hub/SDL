@@ -17,11 +17,11 @@
 //       diag-shared_ptr.h reference manual
 //
 // Last change date-
-//       2026/10/07
+//       2026/11/06
 //
 -------------------------------------------------------------------------- -->
-## std::pub_diag::debug_ptr<T>
-## std::pub_diag::dweak_ptr<T>
+## std::pub_diag::debug_ptr\<T>
+## std::pub_diag::dweak_ptr\<T>
 ## std::pub_diag::make_debug(Args&&...)
 \#include <pub/diag-shared_ptr.h>
 

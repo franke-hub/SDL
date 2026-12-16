@@ -17,7 +17,7 @@
 //       PUB Library, multi-threading management
 //
 // Last change date-
-//       2026/10/07
+//       2026/11/06
 //
 -------------------------------------------------------------------------- -->
 # Multi-threading Management
@@ -92,8 +92,9 @@ See [Dispatch.h](./Dispatch.md) for the class and method reference.
 - Items are added to a Task's work queue without locking.
 Any number of threads may enqueue Items simultaneously.
 - Enqueuing an Item onto an idle Task schedules the Task.
-- Items are processed in FIFO order.
-Items enqueued while the Task is running are included in that processing.
+- If the Task is already scheduled or running, an enqueued Item is processed
+by the same WorkerThread, after the Items already on the Task.
+Items are always processed in FIFO order.
 - Each Item points to the Done object that's driven when processing
 completes.
 If that pointer is `nullptr`, the Item is deleted when processing

@@ -17,7 +17,7 @@
 //       Dispatch.h reference manual: Disp
 //
 // Last change date-
-//       2026/10/07
+//       2026/11/06
 //
 -------------------------------------------------------------------------- -->
 ###### Defined in header <pub/Dispatch.h>
@@ -42,6 +42,11 @@ An application can determine whether a delay expired or was cancelled
 using either the return value from cancel or the Item's completion code:
 - `Item::CC_NORMAL`: The delay expired.
 - `Item::CC_PURGE`: The delay was cancelled.
+
+---
+#### <a id="debug">static void pub::dispatch::Disp::debug();</a>
+
+A debugging display of the Dispatcher's internal state.
 
 ---
 #### <a id="delay">static void* pub::dispatch::Disp::delay(double seconds, Item* item);</a>

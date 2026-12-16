@@ -17,7 +17,7 @@
 //       Signals.h reference manual
 //
 // Last change date-
-//       2026/10/07
+//       2026/11/06
 //
 -------------------------------------------------------------------------- -->
 ## Defined in header <pub/Signals.h>
@@ -26,7 +26,7 @@
 
 ## Signals
 Signals objects are defined using namespace pub::signals.
-All objects use template<Event>, where Event is a user-defined struct.
+All objects use template\<Event>, where Event is a user-defined struct.
 
 Attribute declarations in this manual may not exactly match the implementation.
 Typedefs are used to simplify the code.
@@ -71,16 +71,16 @@ might be needed, it *is* possible that the Signal implementation might change.
 
 <!-- ===================================================================== -->
 ---
-### Connector<Event>
+### Connector\<Event>
 The Connector manages the loose Signal/Listener affiliation.
 
 #### <a id="c_attributes">Attributes</a>
 Attribute information is provided to help in understanding Connector logic.
 
 protected:
-- std::weak_ptr<ListenerList<Event>> list; // A weak_ptr reference to the
+- std::weak_ptr<ListenerList\<Event>> list; // A weak_ptr reference to the
 associated Signal's list of Listeners.
-- Listener<Event>* slot; // A raw pointer to the Listener. When active,
+- Listener\<Event>* slot; // A raw pointer to the Listener. When active,
 Connectors *own* the Listener object. (When inactive, it contains nullptr.)
 
 #### <a id="c_constructors">Constructors</a>
@@ -89,11 +89,11 @@ public:
 - Connector( void ); // The default constructor sets both the list and the
 slot to nullptr.
 - Connector(
-std::shared_ptr<ListenerList<Event>>& strong, /* A strong reference to the
+std::shared_ptr<ListenerList\<Event>>& strong, /* A strong reference to the
 Signal's ListenerList */
-Listener<Event>* raw /* A pointer to the Listener */
+Listener\<Event>* raw /* A pointer to the Listener */
 ); // Signal::connect invokes this constructor to fully initialize it.
-(The constructor saves a weak_ptr<ListenerList<Event>>)
+(The constructor saves a weak_ptr<ListenerList\<Event>>)
 - Connector(const Connector&) =  delete; // *NO* copy constructor
 - Connector(Connector&& that); // ONLY the move constructor is provided
 
@@ -117,7 +117,7 @@ and deleted.
 
 <!-- ===================================================================== -->
 ---
-### Signal<Event>
+### Signal\<Event>
 The Signal object contains the list of associated Listeners and notifies
 these Listeners upon request.
 
@@ -135,7 +135,7 @@ all active Connections.
 Attribute information is provided to help in understanding Signal logic.
 
 protected:
-- std::shared_ptr<ListenerList<Event>> list; // The list of Listeners
+- std::shared_ptr<ListenerList\<Event>> list; // The list of Listeners
 associated with this Signal.
 
 #### <a id="s_constructors">Constructors</a>
@@ -149,11 +149,11 @@ public:
 
 #### Methods
 
-- <a id="s_connect">Connector<Event> connect(const std::function<void(Event&)>
+- <a id="s_connect">Connector\<Event> connect(const std::function<void(Event&)>
 f)</a>;
 // Creates a Listener (the function container) and inserts it onto the
 ListenerList.
-Method connect returns a Connector<Event> which is used by the application to
+Method connect returns a Connector\<Event> which is used by the application to
 manage the connection.
 - <a id="s_reset">void reset(void)</a>; // Replaces the ListenerList.
 This removes all active Signal/Listener associations for this Signal.
@@ -163,7 +163,7 @@ ListenerList, invoking each active Listener.
 
 <!-- ===================================================================== -->
 ---
-### Listener<Event>
+### Listener\<Event>
 The Listener is an internal object, not part of the external interface.
 
 The Listener contains a std::function<void(Event&)> function.
