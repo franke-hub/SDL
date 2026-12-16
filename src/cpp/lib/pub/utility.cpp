@@ -17,7 +17,7 @@
 //       Implement utility namespace methods.
 //
 // Last change date-
-//       2026/10/26
+//       2026/12/15
 //
 //----------------------------------------------------------------------------
 #include <mutex>                    // For std::lock_guard
@@ -201,7 +201,6 @@ unsigned long                       // Resultant value
      const char*       inp)         // Input string
 {
    unsigned long       result= 0;   // Resultant
-   unsigned long       prior= result; // Prior resultant
 
    inp= skip_space(inp);
    if( *inp == '0' && (inp[1] == 'x' || inp[1] == 'X') )
@@ -218,15 +217,14 @@ unsigned long                       // Resultant value
          break;
        }
 
-       result *= 10;
-       result += *inp - '0';
-       if( result < prior ) {       // If overflow
+       unsigned D= *inp - '0';
+       if( result > (ULONG_MAX - D) / 10 ) {
          errno= ERANGE;
          break;
        }
 
-       prior= result;
-       inp++;
+       result= result * 10 + D;
+       ++inp;
      }
    }
 

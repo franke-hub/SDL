@@ -17,7 +17,7 @@
 //       Quick verification tests.
 //
 // Last change date-
-//       2026/10/09
+//       2026/12/15
 //
 //----------------------------------------------------------------------------
 #include <iostream>                 // For std::cout
@@ -773,12 +773,7 @@ static inline int
    if( opt_hcdm )
      printf("%4d %d\n", __LINE__, errno);
 
-   // Regression errror checks (atol, atoul)
-   errno= 0; atol("20000000000000000000"); // Regression
-   error_count += MUST_EQ(errno, ERANGE);
-   if( opt_hcdm )
-     printf("%4d %d\n", __LINE__, errno);
-
+   // Regression error checks (atoul)
    errno= 0;
    error_count += MUST_EQ(atoul("18446744073709551615"), ULONG_MAX);
    error_count += MUST_EQ(errno, 0);
@@ -786,6 +781,11 @@ static inline int
      printf("%4d %d, %lu\n", __LINE__, errno, atol("18446744073709551615"));
 
    errno= 0; atoul("18446744073709551616");
+   error_count += MUST_EQ(errno, ERANGE);
+   if( opt_hcdm )
+     printf("%4d %d\n", __LINE__, errno);
+
+   errno= 0; atoul("20000000000000000000");
    error_count += MUST_EQ(errno, ERANGE);
    if( opt_hcdm )
      printf("%4d %d\n", __LINE__, errno);

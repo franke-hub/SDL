@@ -17,7 +17,7 @@
 //       Parser implementation methods.
 //
 // Last change date-
-//       2022/09/02
+//       2022/12/15
 //
 //----------------------------------------------------------------------------
 #include <string>                   // For std::string
@@ -154,8 +154,8 @@ long                                // Return code, error counter
 
    FILE* F= fopen(name, "rb");      // Open the parameter file
    if( F == nullptr ) {             // If open failure
-     error(-1, "Open failure");
-     return error_count;
+     fprintf(stderr, "Parser: File(%s) Open failure\n", file_name.c_str());
+     return 1;
    }
 
    errno= 0;                        // (No read errors encountered)
@@ -194,7 +194,7 @@ long                                // Return code, error counter
          if( C == ']' )
            break;
          if( C == '\n' || C == EOF ) {
-           error(file_line, "Malformed section");
+           error(file_line, "Incomplete section");
            break;
          }
 
@@ -229,10 +229,15 @@ long                                // Return code, error counter
          parm_name += C;
        }
        if( C != D ) {
-         error(file_line, "Malformed name string");
+         error(file_line, "Incomplete quoted name");
          continue;
        }
        C= skip_blanks(F);
+       if( C != '=' && C != ';' && C != '\n' && C != EOF ) {
+         error(file_line, "Malformed quoted name");
+         C= skip_line(F);
+         continue;
+       }
      } else {                       // If non-quoted string
        for(;;) {
          if( C == '=' || C == ';' || C == '\n' || C == EOF )
@@ -300,10 +305,15 @@ long                                // Return code, error counter
          parm_value += C;
        }
        if( C != D ) {
-         error(file_line, "Malformed value string");
+         error(file_line, "Incomplete quoted value");
          continue;
        }
-       C= nextc(F);
+       C= skip_blanks(F);
+       if( C != ';' && C != '\n' && C != EOF ) {
+         error(file_line, "Malformed quoted value");
+         C= skip_line(F);
+         continue;
+       }
      } else {                       // If non-quoted string
        for(;;) {
          if( C == ';' || C == '\n' || C == EOF )

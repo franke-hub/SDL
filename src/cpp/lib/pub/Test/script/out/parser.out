@@ -1,8 +1,8 @@
-5= open(S/script/inp/parser.inp)
+7= open(S/script/inp/parser.inp)
 []
 'name with blanks'='nwbValue'
 'vwbName'='value with blanks'
-'goodie2'=''
+'baddie2'=''
 'this'='thisisthelast=value'
 'StandardEmpty'=''
 'AlternateEmpty'=''
