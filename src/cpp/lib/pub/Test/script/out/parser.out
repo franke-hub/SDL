@@ -2,7 +2,6 @@
 []
 'name with blanks'='nwbValue'
 'vwbName'='value with blanks'
-'baddie2'=''
 'this'='thisisthelast=value'
 'StandardEmpty'=''
 'AlternateEmpty'=''

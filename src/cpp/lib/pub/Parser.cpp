@@ -1,6 +1,6 @@
 //----------------------------------------------------------------------------
 //
-//       Copyright (c) 2020-2022 Frank Eskesen.
+//       Copyright (c) 2020-2026 Frank Eskesen.
 //
 //       This file is free content, distributed under the GNU General
 //       Public License, version 3.0.
@@ -17,7 +17,7 @@
 //       Parser implementation methods.
 //
 // Last change date-
-//       2022/12/15
+//       2026/12/15
 //
 //----------------------------------------------------------------------------
 #include <string>                   // For std::string
@@ -131,6 +131,31 @@ void
    fprintf(stderr, "Line(%3zd) %s\n", line, mess);
 }
 
+//----------------------------------------------------------------------------
+//
+// Method-
+//       Parser::update
+//
+// Purpose-
+//       Update or insert parameter
+//
+//----------------------------------------------------------------------------
+const Parser::Parameter*            // The updated Parameter
+   Parser::update(                  // Update or insert parameter
+     Section*          sect,        // For this section
+     std::string       parm_name,   // And this parameter name
+     std::string       parm_value)  // And this parameter value
+{
+   Parameter* parm= locate(sect, parm_name); // Locate the parameter
+   if( parm == nullptr ) {          // Create Parameter if non-existent
+     parm= new Parameter();
+     parm->parm_name= parm_name;
+     sect->parm_list.fifo(parm);
+   }
+
+   parm->parm_value= parm_value;
+   return parm;
+}
 
 //----------------------------------------------------------------------------
 //
@@ -264,7 +289,7 @@ long                                // Return code, error counter
      if( parm_name == "" ) {
        error(file_line, "Missing name");
        if( C != '\n' &&  C != EOF )
-         C=  skip_line(F);
+         C= skip_line(F);
        continue;
      }
 
@@ -276,27 +301,21 @@ long                                // Return code, error counter
      }
 
      if( parm ) {
-       if( C != '=' ) {
+       if( C != '=' ) {            // (C == '\n' || C == EOF)
          error(file_line, "Use 'parameter=' to remove value");
          continue;
        }
-     } else {
-       parm= new Parameter();
-       parm->parm_name= parm_name;
-       sect->parm_list.fifo(parm);
      }
 
-     C= skip_blanks(F);
-     if( C == ';' )
+     C= skip_blanks(F);            // Remove leading blanks
+     if( C == ';' || C == '\n' || C == EOF ) {
+       update(sect, parm_name, "");
        C= skip_line(F);
-     if( C == '\n' || C == EOF ) {
-       parm->parm_value= "";
-       continue;
      }
 
      // Handle parameter value
      std::string parm_value;
-     if( C == '\'' || C == '\"' ) { // If quoted name
+     if( C == '\'' || C == '\"' ) { // If quoted value
        int D= C;                    // Set delimiter
        for(;;) {
          C= nextc(F);
@@ -323,10 +342,13 @@ long                                // Return code, error counter
          C= nextc(F);
        }
 
+       if( C == ';' )               // If assocated comment
+         C= skip_line(F);           // Skip remainder of line
+
        while( parm_value.back() == ' ' ) // Remove trailing blanks
          parm_value= parm_value.substr(0, parm_value.length() - 1);
      }
-     parm->parm_value= parm_value;
+     update(sect, parm_name, parm_value);
    }
 
    int rc= fclose(F);
@@ -389,8 +411,9 @@ const char*                         // The next parameter name
        if( sect->sect_name == sect_name )
          break;
      }
-   } else
+   } else {
      sect= sect_list.get_head();
+   }
 
    if( sect ) {
      Parameter* parm= nullptr;
@@ -452,8 +475,9 @@ const char*                         // The parameter value
        if( sect->sect_name == sect_name )
          break;
      }
-   } else
+   } else {
      sect= sect_list.get_head();
+   }
 
    if( sect ) {
      Parameter* parm= nullptr;
@@ -462,13 +486,57 @@ const char*                         // The parameter value
          if( parm->parm_name == parm_name )
            break;
        }
-     } else
+     } else {
        parm= sect->parm_list.get_head();
+     }
 
      if( parm )
        return parm->parm_value.c_str();
    }
 
    return nullptr;
+}
+
+//----------------------------------------------------------------------------
+//
+// Method-
+//       Parser::locate(const char*)
+//       Parser::locate(Section*, const char*)
+//
+// Purpose-
+//       Locate a Section.
+//       Locate a Parameter.
+//
+//----------------------------------------------------------------------------
+Parser::Section*                    // The associated Section
+   Parser::locate(                  // Locate Section
+     const char*       sect_name)   // For this section name
+{
+   Section* sect= sect_list.get_head();
+   if( sect_name ) {
+     for(sect= sect_list.get_head(); sect; sect= sect->get_next()) {
+       if( sect->sect_name == sect_name )
+         break;
+     }
+   }
+
+   return sect;
+}
+
+Parser::Parameter*                  // The associated Parameter
+   Parser::locate(                  // Locate Parameter
+     const Section*    sect,        // For this Section
+     const std::string parm_name)   // and this parameter name
+{
+   if( sect == nullptr )
+     sect= sect_list.get_head();
+
+   Parameter* parm= nullptr;
+   for(parm= sect->parm_list.get_head(); parm; parm= parm->get_next()) {
+     if( parm->parm_name == parm_name )
+       break;
+   }
+
+   return parm;
 }
 }  // namespace _LIBPUB_NAMESPACE

@@ -1,7 +1,7 @@
 ; This is a comment line
 name with blanks = nwbValue       ; Line(2) has a name containing blanks
 vwbName = value with blanks       ; Line(3) has a value containing blanks
-baddie2 = "Incomplete value       ; Line(4) value has no closing quote
+baddie1 = "Incomplete value       ; Line(4) value has no closing quote
 " Incomplete name                 ; Line(5) name has no closing quote
 [ Doesn't matter.                 ; Line(6) has no closing bracket
          = Missing Name           ; Line(7) has no parameter name
