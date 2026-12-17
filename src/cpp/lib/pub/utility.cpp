@@ -17,7 +17,7 @@
 //       Implement utility namespace methods.
 //
 // Last change date-
-//       2026/12/15
+//       2026/12/16
 //
 //----------------------------------------------------------------------------
 #include <mutex>                    // For std::lock_guard
@@ -146,6 +146,8 @@ long                                // Resultant value
      if( *inp == '\0' )             // If empty string
        errno= EINVAL;
      int exponent= 0;
+     while( *inp == '0' )           // Ignore leading zeros
+       ++inp;
      while( *inp != '\0' && !isspace(*inp) ) {
        if( *inp < '0' || *inp > '9') {
          errno= EINVAL;
@@ -185,15 +187,11 @@ unsigned                            // Resultant value
      const char*       inp)         // Input string
 {
    inp= skip_space(inp);
-   long result= atoul(inp);
-   if( inp[0] == '0' && (inp[1] == 'x' || inp[1] == 'X') ) {
-     if( result & 0xffffffff00000000L )
-       errno= ERANGE;
-   } else if( result > long(UINT_MAX) ) {
-       errno= ERANGE;
-   }
+   unsigned long result= atoul(inp);
+   if( result & 0xffffffff00000000L )
+     errno= ERANGE;
 
-   return int(result);
+   return unsigned(result);
 }
 
 unsigned long                       // Resultant value
