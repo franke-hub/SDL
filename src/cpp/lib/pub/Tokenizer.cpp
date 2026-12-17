@@ -17,7 +17,7 @@
 //       Tokenizer and Tokenizer::Iterator object methods.
 //
 // Last change date-
-//       2026/10/26
+//       2026/11/06
 //
 //----------------------------------------------------------------------------
 #include <string>                   // For std::string
@@ -53,6 +53,8 @@ const Tokenizer::Iterator
    if( delim ) {                    // If delimiter specified
      if( *delim == '\0' )           // If delimiter == empty string
        delim= nullptr;              // Treat as isspace delimiter
+     else
+       _quote= false;               // Delimiters disable quotes
    }
 
    next();
