@@ -21,6 +21,11 @@ this = thisisthelast=value        ; Line(16) is a duplicated line (OK)
 "malformed name" oops = "NADA"    ; Line(21) missing '=' after quote
 baddie2 = "Malformed value" oops  ; Line(22) has data after quote
 
+a =
+b = 2
+c = ; comment
+d = 4
+
 ;;----------------------------------------------------------------------------
 ;; Empty lines
 ;;----------------------------------------------------------------------------
@@ -62,4 +67,3 @@ this = "[newsect]::this value"
 ;;----------------------------------------------------------------------------
 [section]
 this = "[section]::duplicated value"
-

@@ -17,16 +17,31 @@
 //       Parser implementation methods.
 //
 // Last change date-
-//       2026/12/15
+//       2026/12/17
 //
 //----------------------------------------------------------------------------
 #include <string>                   // For std::string
 #include <cerrno>                   // For errno
 #include <cstdio>                   // For fopen, fclose, fread
 
+#include "pub/Debug.h"              // For namespace debugging
 #include "pub/Parser.h"             // Implementation class
+#include "pub/utility.i"            // For s2c
+
+#define PUB _LIBPUB_NAMESPACE
+using namespace PUB::debugging;     // For debugging methods
+using pub::s2c;                     // String to const char*
 
 namespace _LIBPUB_NAMESPACE {
+//----------------------------------------------------------------------------
+// Constants for parameterization
+//----------------------------------------------------------------------------
+// Production mode settings: HCDM= false; VERBOSE= 0;
+enum
+{  HCDM= false                      // Hard Core Debug Mode?
+,  VERBOSE= 0                       // Verbosity, higher is more verbose
+}; // generic enum
+
 //----------------------------------------------------------------------------
 //
 // Subroutine-
@@ -113,7 +128,7 @@ void
 
 //----------------------------------------------------------------------------
 //
-// Method-
+// (Protected) Method-
 //       Parser::error
 //
 // Purpose-
@@ -133,19 +148,23 @@ void
 
 //----------------------------------------------------------------------------
 //
-// Method-
+// (Protected) Method-
 //       Parser::update
 //
 // Purpose-
 //       Update or insert parameter
 //
 //----------------------------------------------------------------------------
-const Parser::Parameter*            // The updated Parameter
+void
    Parser::update(                  // Update or insert parameter
      Section*          sect,        // For this section
      std::string       parm_name,   // And this parameter name
      std::string       parm_value)  // And this parameter value
 {
+   if( HCDM )
+     tracef("%4d %s update(%s,%s,%s)\n", __LINE__, __FILE__
+           , s2c(sect->sect_name), s2c(parm_name), s2c(parm_value));
+
    Parameter* parm= locate(sect, parm_name); // Locate the parameter
    if( parm == nullptr ) {          // Create Parameter if non-existent
      parm= new Parameter();
@@ -154,6 +173,63 @@ const Parser::Parameter*            // The updated Parameter
    }
 
    parm->parm_value= parm_value;
+}
+
+//----------------------------------------------------------------------------
+//
+// (Protected) Method-
+//       Parser::locate(const char*)
+//       Parser::locate(Section*, const char*)
+//       Parser::locate(const char*, const char*)
+//
+// Purpose-
+//       Locate a Section.
+//       Locate a Parameter.
+//       Locate a Parameter.
+//
+//----------------------------------------------------------------------------
+Parser::Section*                    // The associated Section
+   Parser::locate(                  // Locate Section
+     const char*       sect_name)   // For this section name
+{
+   Section* sect= sect_list.get_head();
+   if( sect_name ) {
+     for(sect= sect_list.get_head(); sect; sect= sect->get_next()) {
+       if( sect->sect_name == sect_name )
+         break;
+     }
+   }
+
+   return sect;
+}
+
+Parser::Parameter*                  // The associated Parameter
+   Parser::locate(                  // Locate Parameter
+     const Section*    sect,        // For this Section
+     const std::string&parm_name)   // and this parameter name
+{
+   if( sect == nullptr )
+     sect= sect_list.get_head();
+
+   Parameter* parm= nullptr;
+   for(parm= sect->parm_list.get_head(); parm; parm= parm->get_next()) {
+     if( parm->parm_name == parm_name )
+       break;
+   }
+
+   return parm;
+}
+
+Parser::Parameter*                  // The Parameter
+   Parser::locate(                  // Locate Parameter
+     const char*       sect_name,   // For this section name
+     const char*       parm_name)   // And this parameter name
+{
+   Parameter* parm= nullptr;
+   Section* sect=  locate(sect_name);
+   if( sect )
+     parm= locate(sect, parm_name);
+
    return parm;
 }
 
@@ -294,23 +370,20 @@ long                                // Return code, error counter
      }
 
      // Look for duplicated parameter
-     Parameter* parm= nullptr;
-     for(parm= sect->parm_list.get_head(); parm; parm= parm->get_next() ) {
-       if( parm->parm_name == parm_name )
-         break;
-     }
-
+     Parameter* parm= locate(sect, parm_name);
      if( parm ) {
-       if( C != '=' ) {            // (C == '\n' || C == EOF)
+       if( C != '=' ) {            // if(C == '\n' || C == EOF)
          error(file_line, "Use 'parameter=' to remove value");
          continue;
        }
      }
 
      C= skip_blanks(F);            // Remove leading blanks
-     if( C == ';' || C == '\n' || C == EOF ) {
+     if( C == ';' || C == '\n' || C == EOF ) { // If empty value
        update(sect, parm_name, "");
-       C= skip_line(F);
+       if( C == ';' )
+         C= skip_line(F);
+       continue;
      }
 
      // Handle parameter value
@@ -342,7 +415,7 @@ long                                // Return code, error counter
          C= nextc(F);
        }
 
-       if( C == ';' )               // If assocated comment
+       if( C == ';' )               // If associated comment
          C= skip_line(F);           // Skip remainder of line
 
        while( parm_value.back() == ' ' ) // Remove trailing blanks
@@ -495,48 +568,5 @@ const char*                         // The parameter value
    }
 
    return nullptr;
-}
-
-//----------------------------------------------------------------------------
-//
-// Method-
-//       Parser::locate(const char*)
-//       Parser::locate(Section*, const char*)
-//
-// Purpose-
-//       Locate a Section.
-//       Locate a Parameter.
-//
-//----------------------------------------------------------------------------
-Parser::Section*                    // The associated Section
-   Parser::locate(                  // Locate Section
-     const char*       sect_name)   // For this section name
-{
-   Section* sect= sect_list.get_head();
-   if( sect_name ) {
-     for(sect= sect_list.get_head(); sect; sect= sect->get_next()) {
-       if( sect->sect_name == sect_name )
-         break;
-     }
-   }
-
-   return sect;
-}
-
-Parser::Parameter*                  // The associated Parameter
-   Parser::locate(                  // Locate Parameter
-     const Section*    sect,        // For this Section
-     const std::string parm_name)   // and this parameter name
-{
-   if( sect == nullptr )
-     sect= sect_list.get_head();
-
-   Parameter* parm= nullptr;
-   for(parm= sect->parm_list.get_head(); parm; parm= parm->get_next()) {
-     if( parm->parm_name == parm_name )
-       break;
-   }
-
-   return parm;
 }
 }  // namespace _LIBPUB_NAMESPACE

@@ -17,7 +17,7 @@
 //       Simple parameter file parser.
 //
 // Last change date-
-//       2026/12/15
+//       2026/12/17
 //
 // Notes-
 //       An parameter file consists of section name declarations:
@@ -103,11 +103,25 @@ void
      size_t            line,        // Caller's line number
      const char*       mess);       // Error message
 
-const Parameter*                    // The updated Parameter
+void
    update(                          // Update or insert parameter
      Section*          sect,        // For this section
      std::string       parm_name,   // And this parameter name
      std::string       parm_value); // And this parameter value
+
+Section*                            // The associated Section
+   locate(                          // Locate Section
+     const char*       sect_name);  // For this section name
+
+Parameter*                          // The associated Parameter
+   locate(                          // Locate Parameter
+     const Section*    section,     // For this Section
+     const std::string&parm_name);  // And this parameter name
+
+Parameter*                          // The Parameter
+   locate(                          // Locate Parameter
+     const char*       sect_name,   // For this section name
+     const char*       parm_name);  // And this parameter name
 
 //----------------------------------------------------------------------------
 //
@@ -190,34 +204,6 @@ const char*                         // The parameter value
      std::string       sect,        // The section name
      std::string       parm) const  // The parameter name
 {  return get_value(sect.c_str(), parm.c_str()); }
-
-//----------------------------------------------------------------------------
-//
-// Method-
-//       Parser::locate(const char*)
-//       Parser::locate(Section*, const char*)
-//       Parser::locate(const char*, const char*)
-//
-// Purpose-
-//       Locate a Section.
-//       Locate a Parameter.
-//       Locate a Parameter.
-//
-//----------------------------------------------------------------------------
-Section*                            // The associated Section
-   locate(                          // Locate Section
-     const char*       sect_name);  // For this section name
-
-Parameter*                          // The associated Parameter
-   locate(                          // Locate Parameter
-     const Section*    section,     // For this Section
-     const std::string parm_name);  // And this parameter name
-
-Parameter*                          // The Parameter
-   locate(                          // Locate Parameter
-     const char*       sect_name,   // For this section name
-     const char*       parm_name)   // And this parameter name
-{  return locate(locate(sect_name), parm_name); }
 }; // class Parser
 _LIBPUB_END_NAMESPACE
 #endif // LIBPUB_PARSER_H_INCLUDED
