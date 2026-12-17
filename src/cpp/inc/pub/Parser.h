@@ -195,8 +195,8 @@ const char*                         // The parameter value
 //
 // Method-
 //       Parser::locate(const char*)
-//       Parser::locate(Section*, const char*)
-//       Parser::locate(const char*, const char*)
+//       Parser::locate(const Section*, const std::string&)
+//       Parser::locate(const char*, const std::string&)
 //
 // Purpose-
 //       Locate a Section.
@@ -216,7 +216,7 @@ Parameter*                          // The associated Parameter
 Parameter*                          // The Parameter
    locate(                          // Locate Parameter
      const char*       sect_name,   // For this section name
-     const char*       parm_name);  // And this parameter name
+     const std::string&parm_name);  // And this parameter name
 }; // class Parser
 _LIBPUB_END_NAMESPACE
 #endif // LIBPUB_PARSER_H_INCLUDED

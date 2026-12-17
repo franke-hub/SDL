@@ -295,7 +295,7 @@ long                                // Return code, error counter
          parm_name= parm_name.substr(0, L);
      }
 
-     // NOTE: At this point C == '=' || C == ';' || CC == '\n' || C == EOF
+     // NOTE: At this point C == '=' || C == ';' || C == '\n' || C == EOF
      if( parm_name == "" ) {        // Either "'' =" or "'' ;"
        error(file_line, "Missing name");
        if( C != '\n' &&  C != EOF )
@@ -304,7 +304,7 @@ long                                // Return code, error counter
      }
 
      if( C != '=' ) {
-       error(file_line, "Use 'name =' to remove value");
+       error(file_line, "Missing equal sign after name");
        if( C != '\n' &&  C != EOF )
          C= skip_line(F);
        continue;
@@ -506,8 +506,8 @@ const char*                         // The parameter value
 //
 // Method-
 //       Parser::locate(const char*)
-//       Parser::locate(Section*, const char*)
-//       Parser::locate(const char*, const char*)
+//       Parser::locate(const Section*, const std::string&)
+//       Parser::locate(const char*, const std::string&)
 //
 // Purpose-
 //       Locate a Section.
@@ -550,7 +550,7 @@ Parser::Parameter*                  // The associated Parameter
 Parser::Parameter*                  // The Parameter
    Parser::locate(                  // Locate Parameter
      const char*       sect_name,   // For this section name
-     const char*       parm_name)   // And this parameter name
+     const std::string&parm_name)   // And this parameter name
 {
    Parameter* parm= nullptr;
    Section* sect=  locate(sect_name);
