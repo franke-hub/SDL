@@ -57,7 +57,7 @@ class Parser {
 //----------------------------------------------------------------------------
 // Parser::Structures
 //----------------------------------------------------------------------------
-protected:
+public:
 struct Parameter : public List<Parameter>::Link {
 std::string            parm_name;   // The Parameter's name
 std::string            parm_value;  // The Parameter's value
@@ -108,20 +108,6 @@ void
      Section*          sect,        // For this section
      std::string       parm_name,   // And this parameter name
      std::string       parm_value); // And this parameter value
-
-Section*                            // The associated Section
-   locate(                          // Locate Section
-     const char*       sect_name);  // For this section name
-
-Parameter*                          // The associated Parameter
-   locate(                          // Locate Parameter
-     const Section*    section,     // For this Section
-     const std::string&parm_name);  // And this parameter name
-
-Parameter*                          // The Parameter
-   locate(                          // Locate Parameter
-     const char*       sect_name,   // For this section name
-     const char*       parm_name);  // And this parameter name
 
 //----------------------------------------------------------------------------
 //
@@ -204,6 +190,33 @@ const char*                         // The parameter value
      std::string       sect,        // The section name
      std::string       parm) const  // The parameter name
 {  return get_value(sect.c_str(), parm.c_str()); }
+
+//----------------------------------------------------------------------------
+//
+// Method-
+//       Parser::locate(const char*)
+//       Parser::locate(Section*, const char*)
+//       Parser::locate(const char*, const char*)
+//
+// Purpose-
+//       Locate a Section.
+//       Locate a Parameter.
+//       Locate a Parameter.
+//
+//----------------------------------------------------------------------------
+Section*                            // The associated Section
+   locate(                          // Locate Section
+     const char*       sect_name);  // For this section name
+
+Parameter*                          // The associated Parameter
+   locate(                          // Locate Parameter
+     const Section*    section,     // For this Section
+     const std::string&parm_name);  // And this parameter name
+
+Parameter*                          // The Parameter
+   locate(                          // Locate Parameter
+     const char*       sect_name,   // For this section name
+     const char*       parm_name);  // And this parameter name
 }; // class Parser
 _LIBPUB_END_NAMESPACE
 #endif // LIBPUB_PARSER_H_INCLUDED

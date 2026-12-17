@@ -16,21 +16,26 @@ this = thisisanother=value        ; Line(15) is a duplicated line (OK)
 this = thisisthelast=value        ; Line(16) is a duplicated line (OK)
 
 ;;----------------------------------------------------------------------------
+;; Empty lines
+;;----------------------------------------------------------------------------
+StandardEmpty=                    ; Line(21) Standard empty symbol
+
+;;----------------------------------------------------------------------------
 ;; Regression tests
 ;;----------------------------------------------------------------------------
-"malformed name" oops = "NADA"    ; Line(21) missing '=' after quote
-baddie2 = "Malformed value" oops  ; Line(22) has data after quote
-
+"malformed name" oops = "NADA"    ; Line(26) missing '=' after quote
+baddie2 = "Malformed value" oops  ; Line(27) has data after quote
+baddie3                           ; Line(28) missing '='
 a =
 b = 2
 c = ; comment
 d = 4
 
-;;----------------------------------------------------------------------------
-;; Empty lines
-;;----------------------------------------------------------------------------
-StandardEmpty=                    ; Standard empty symbol
-AlternateEmpty                    ; Alternate empty symbol
+EmptyName= ; comment
+e = 5
+
+EmptyAlso=
+f = 6
 
 ;;----------------------------------------------------------------------------
 ;; More [] section lines

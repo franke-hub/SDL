@@ -3,7 +3,8 @@ Line(  4) Incomplete quoted value
 Line(  5) Incomplete quoted name
 Line(  6) Incomplete section
 Line(  7) Missing name
-Line( 13) Use 'parameter=' to remove value
-Line( 21) Malformed quoted name
-Line( 22) Malformed quoted value
-7 Parse errors encountered
+Line( 13) Use 'name =' to remove value
+Line( 26) Malformed quoted name
+Line( 27) Malformed quoted value
+Line( 28) Use 'name =' to remove value
+8 Parse errors encountered

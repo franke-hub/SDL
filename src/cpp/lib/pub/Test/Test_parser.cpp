@@ -17,7 +17,7 @@
 //       Test pub/Parser.h
 //
 // Last change date-
-//       2026/05/15
+//       2026/12/17
 //
 //----------------------------------------------------------------------------
 #include <cstddef>
@@ -73,7 +73,6 @@ extern int                          // Return code
    resultant(parser, nullptr, "that");
    resultant(parser, nullptr, "other");
    resultant(parser, nullptr, "StandardEmpty");
-   resultant(parser, nullptr, "AlternateEmpty");
    resultant(parser, nullptr, "unknown");
 
    resultant(parser, "blank", "follow name");
@@ -89,4 +88,3 @@ extern int                          // Return code
 
    return 0;
 }
-

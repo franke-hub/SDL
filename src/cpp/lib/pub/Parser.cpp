@@ -177,64 +177,6 @@ void
 
 //----------------------------------------------------------------------------
 //
-// (Protected) Method-
-//       Parser::locate(const char*)
-//       Parser::locate(Section*, const char*)
-//       Parser::locate(const char*, const char*)
-//
-// Purpose-
-//       Locate a Section.
-//       Locate a Parameter.
-//       Locate a Parameter.
-//
-//----------------------------------------------------------------------------
-Parser::Section*                    // The associated Section
-   Parser::locate(                  // Locate Section
-     const char*       sect_name)   // For this section name
-{
-   Section* sect= sect_list.get_head();
-   if( sect_name ) {
-     for(sect= sect_list.get_head(); sect; sect= sect->get_next()) {
-       if( sect->sect_name == sect_name )
-         break;
-     }
-   }
-
-   return sect;
-}
-
-Parser::Parameter*                  // The associated Parameter
-   Parser::locate(                  // Locate Parameter
-     const Section*    sect,        // For this Section
-     const std::string&parm_name)   // and this parameter name
-{
-   if( sect == nullptr )
-     sect= sect_list.get_head();
-
-   Parameter* parm= nullptr;
-   for(parm= sect->parm_list.get_head(); parm; parm= parm->get_next()) {
-     if( parm->parm_name == parm_name )
-       break;
-   }
-
-   return parm;
-}
-
-Parser::Parameter*                  // The Parameter
-   Parser::locate(                  // Locate Parameter
-     const char*       sect_name,   // For this section name
-     const char*       parm_name)   // And this parameter name
-{
-   Parameter* parm= nullptr;
-   Section* sect=  locate(sect_name);
-   if( sect )
-     parm= locate(sect, parm_name);
-
-   return parm;
-}
-
-//----------------------------------------------------------------------------
-//
 // Method-
 //       Parser::open
 //
@@ -348,45 +290,35 @@ long                                // Return code, error counter
          C= nextc(F);
        }
 
-       size_t L= parm_name.length();
+       size_t L= parm_name.length(); // Remove any trailing blanks
        while( L && parm_name[--L] == ' ' )
          parm_name= parm_name.substr(0, L);
      }
 
-     if( C == ';' )
-       C= skip_line(F);
-     if( C != '=' && C != '\n' && C != EOF ) {
-       error(file_line, "Malformed name");
-       C= skip_line(F);
-       continue;
-     }
-
-     // NOTE: At this point C == '=' || C == '\n' || C == EOF
-     if( parm_name == "" ) {
+     // NOTE: At this point C == '=' || C == ';' || CC == '\n' || C == EOF
+     if( parm_name == "" ) {        // Either "'' =" or "'' ;"
        error(file_line, "Missing name");
        if( C != '\n' &&  C != EOF )
          C= skip_line(F);
        continue;
      }
 
-     // Look for duplicated parameter
-     Parameter* parm= locate(sect, parm_name);
-     if( parm ) {
-       if( C != '=' ) {            // if(C == '\n' || C == EOF)
-         error(file_line, "Use 'parameter=' to remove value");
-         continue;
-       }
-     }
-
-     C= skip_blanks(F);            // Remove leading blanks
-     if( C == ';' || C == '\n' || C == EOF ) { // If empty value
-       update(sect, parm_name, "");
-       if( C == ';' )
+     if( C != '=' ) {
+       error(file_line, "Use 'name =' to remove value");
+       if( C != '\n' &&  C != EOF )
          C= skip_line(F);
        continue;
      }
 
      // Handle parameter value
+     C= skip_blanks(F);             // Remove leading blanks
+     if( C == ';' || C == '\n' || C == EOF ) { // If empty value
+       update(sect, parm_name, "");
+       if( C == ';' )               // if( C != '\n' &&  C != EOF )
+         C= skip_line(F);
+       continue;
+     }
+
      std::string parm_value;
      if( C == '\'' || C == '\"' ) { // If quoted value
        int D= C;                    // Set delimiter
@@ -568,5 +500,63 @@ const char*                         // The parameter value
    }
 
    return nullptr;
+}
+
+//----------------------------------------------------------------------------
+//
+// Method-
+//       Parser::locate(const char*)
+//       Parser::locate(Section*, const char*)
+//       Parser::locate(const char*, const char*)
+//
+// Purpose-
+//       Locate a Section.
+//       Locate a Parameter.
+//       Locate a Parameter.
+//
+//----------------------------------------------------------------------------
+Parser::Section*                    // The associated Section
+   Parser::locate(                  // Locate Section
+     const char*       sect_name)   // For this section name
+{
+   Section* sect= sect_list.get_head();
+   if( sect_name ) {
+     for(sect= sect_list.get_head(); sect; sect= sect->get_next()) {
+       if( sect->sect_name == sect_name )
+         break;
+     }
+   }
+
+   return sect;
+}
+
+Parser::Parameter*                  // The associated Parameter
+   Parser::locate(                  // Locate Parameter
+     const Section*    sect,        // For this Section
+     const std::string&parm_name)   // and this parameter name
+{
+   if( sect == nullptr )
+     sect= sect_list.get_head();
+
+   Parameter* parm= nullptr;
+   for(parm= sect->parm_list.get_head(); parm; parm= parm->get_next()) {
+     if( parm->parm_name == parm_name )
+       break;
+   }
+
+   return parm;
+}
+
+Parser::Parameter*                  // The Parameter
+   Parser::locate(                  // Locate Parameter
+     const char*       sect_name,   // For this section name
+     const char*       parm_name)   // And this parameter name
+{
+   Parameter* parm= nullptr;
+   Section* sect=  locate(sect_name);
+   if( sect )
+     parm= locate(sect, parm_name);
+
+   return parm;
 }
 }  // namespace _LIBPUB_NAMESPACE
