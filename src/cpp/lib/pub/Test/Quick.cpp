@@ -720,75 +720,101 @@ static inline int
    error_count += MUST_EQ(atoi("-2147483648"), INT_MIN);
    error_count += MUST_EQ(errno, 0);
    if( opt_hcdm )
-     printf("%4d %d %d\n", __LINE__, errno, atoi("-2147483648"));
+     printf("%4d %2d, %d\n", __LINE__, errno, atoi("-2147483648"));
+
+   errno= 0; atoi("-2147483649");
+   error_count += MUST_EQ(errno, ERANGE);
+   if( opt_hcdm )
+     printf("%4d %2d, %u\n", __LINE__, errno, atoi("-2147483649"));
 
    errno= 0;
    error_count += MUST_EQ(atoi(" 0x80000000"), INT_MIN);
    error_count += MUST_EQ(errno, 0);
    if( opt_hcdm )
-     printf("%4d %d %d %x\n", __LINE__, errno
-           , atoi(" 0x80000000"), atoi(" 0x80000000"));
+     printf("%4d %2d, 0x%x\n", __LINE__, errno, atoi(" 0x80000000"));
 
-   errno= 0; atoi("-2147483649");
+   errno= 0; atoi(" 0x100000000");
    error_count += MUST_EQ(errno, ERANGE);
    if( opt_hcdm )
-     printf("%4d %d\n", __LINE__, errno);
+     printf("%4d %2d, 0x%x\n", __LINE__, errno, atoi(" 0x100000000"));
 
    errno= 0;
    error_count += MUST_EQ(atol(" 9223372036854775807"), 9223372036854775807L);
    error_count += MUST_EQ(errno, 0);
    if( opt_hcdm )
-     printf("%4d %d, %ld\n", __LINE__, errno, atol(" 9223372036854775807"));
+     printf("%4d %2d, %ld\n", __LINE__, errno, atol(" 9223372036854775807"));
 
    errno= 0;
    error_count += MUST_EQ(atol("+9223372036854775807"), +9223372036854775807L);
    error_count += MUST_EQ(errno, 0);
    if( opt_hcdm )
-     printf("%4d %d, %ld\n", __LINE__, errno, atol("+9223372036854775807"));
+     printf("%4d %2d, %ld\n", __LINE__, errno, atol("+9223372036854775807"));
 
    errno= 0; atol(" 9223372036854775808");
    error_count += MUST_EQ(errno, ERANGE);
    if( opt_hcdm )
-     printf("%4d %d\n", __LINE__, errno);
+     printf("%4d %2d, %ld\n", __LINE__, errno, atol(" 9223372036854775808"));
 
    errno= 0;
    error_count += MUST_EQ(atol("-9223372036854775808"), LONG_MIN);
    error_count += MUST_EQ(errno, 0);
    if( opt_hcdm )
-     printf("%4d %d, %ld\n", __LINE__, errno, atol("-9223372036854775808"));
+     printf("%4d %2d, %ld\n", __LINE__, errno, atol("-9223372036854775808"));
+
+   errno= 0; atol("-9223372036854775809");
+   error_count += MUST_EQ(errno, ERANGE);
+   if( opt_hcdm )
+     printf("%4d %2d, %ld\n", __LINE__, errno, atol("-9223372036854775809"));
 
    errno= 0;
    error_count += MUST_EQ(atol(" 0X8000000000000000"), LONG_MIN);
    error_count += MUST_EQ(errno, 0);
    if( opt_hcdm )
-     printf("%4d %d, %ld\n", __LINE__, errno, atol(" 0X8000000000000000"));
-
-   errno= 0; atol("-9223372036854775809");
-   error_count += MUST_EQ(errno, ERANGE);
-   if( opt_hcdm )
-     printf("%4d %d\n", __LINE__, errno);
+     printf("%4d %2d, 0x%lx\n", __LINE__, errno, atol(" 0X8000000000000000"));
 
    errno= 0; atol(" 0X10000000000000000");
    error_count += MUST_EQ(errno, ERANGE);
    if( opt_hcdm )
-     printf("%4d %d\n", __LINE__, errno);
+     printf("%4d %2d, 0x%lx\n", __LINE__, errno, atol(" 0X10000000000000000"));
 
-   // Regression error checks (atoul)
+   // Regression error checks
+   errno= 0; atol("20000000000000000000");
+   error_count += MUST_EQ(errno, ERANGE);
+   if( opt_hcdm )
+     printf("%4d %2d, %ld\n", __LINE__, errno, atol("20000000000000000000"));
+
+   errno= 0;
+   error_count += MUST_EQ(atol("000000000000000000000"), 0);
+   error_count += MUST_EQ(errno, 0);
+   if( opt_hcdm )
+     printf("%4d %2d, %lu\n", __LINE__, errno, atol("000000000000000000000"));
+
+   errno= 0;
+   error_count += MUST_EQ(atol("000000000000000000003"), 3);
+   error_count += MUST_EQ(errno, 0);
+   if( opt_hcdm )
+     printf("%4d %2d, %lu\n", __LINE__, errno, atol("000000000000000000003"));
+
+   errno= 0; atoui("18446744073709551615");
+   error_count += MUST_EQ(errno, ERANGE);
+   if( opt_hcdm )
+     printf("%4d %2d, %u\n", __LINE__, errno, atoui("18446744073709551615"));
+
    errno= 0;
    error_count += MUST_EQ(atoul("18446744073709551615"), ULONG_MAX);
    error_count += MUST_EQ(errno, 0);
    if( opt_hcdm )
-     printf("%4d %d, %lu\n", __LINE__, errno, atol("18446744073709551615"));
+     printf("%4d %2d, %lu\n", __LINE__, errno, atoul("18446744073709551615"));
 
    errno= 0; atoul("18446744073709551616");
    error_count += MUST_EQ(errno, ERANGE);
    if( opt_hcdm )
-     printf("%4d %d\n", __LINE__, errno);
+     printf("%4d %2d, %lu\n", __LINE__, errno, atoul("18446744073709551616"));
 
    errno= 0; atoul("20000000000000000000");
    error_count += MUST_EQ(errno, ERANGE);
    if( opt_hcdm )
-     printf("%4d %d\n", __LINE__, errno);
+     printf("%4d %2d, %lu\n", __LINE__, errno, atoul("20000000000000000000"));
 
    //-------------------------------------------------------------------------
    // Test utility::to_string(std::thread::id)
