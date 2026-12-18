@@ -1,7 +1,10 @@
 Parser: File(S/script/inp/parser.inp)
-Line(  4) Malformed value string
-Line(  5) Malformed name string
-Line(  6) Malformed section
+Line(  4) Incomplete quoted value
+Line(  5) Incomplete quoted name
+Line(  6) Incomplete section
 Line(  7) Missing name
-Line( 13) Use 'parameter=' to remove value
-5 Parse errors encountered
+Line( 13) Missing equal sign after name
+Line( 26) Malformed quoted name
+Line( 27) Malformed quoted value
+Line( 28) Missing equal sign after name
+8 Parse errors encountered

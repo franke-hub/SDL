@@ -17,7 +17,7 @@
 //       Common routines used by RdClient and RdServer.
 //
 // Last change date-
-//       2026/07/27
+//       2026/10/07
 //
 // Environment variables-
 //       LOG_HCDM=n    Hard Core Debug Mode verbosity
@@ -30,7 +30,9 @@
 #include <cerrno>                   // For errno
 #include <cstdarg>                  // For va_* functions
 #include <cstdio>                   // For fprintf, ...
+#include <cstdlib>                  // For EXIT_FAILURE
 #include <cstring>                  // For strcmp, memcmp, ...
+#include <ctime>                    // For clock_gettime, timespec, ...
 
 #include <dirent.h>                 // For directory management
 #include <endian.h>                 // For be16toh, be32toh, ...
@@ -246,6 +248,41 @@ void
 //----------------------------------------------------------------------------
 //
 // Subroutine-
+//       msgabort
+//
+// Purpose-
+//       Write an error message to stderr and stdlog, then terminate
+//
+//----------------------------------------------------------------------------
+ATTRIB_NORETURN
+ATTRIB_PRINTF(1, 2)
+void
+   msgabort(                        // Write an error message and terminate
+     const char*       fmt,         // The PRINTF format string
+                       ...)         // The remaining arguments
+{
+   lock_guard<decltype(mutex)> lock(mutex); // Single thread mode
+
+   va_list argptr;                  // Argument list pointer
+   va_start(argptr, fmt);           // Initialize va_ functions
+   vfprintf(stderr, fmt, argptr);   // Print the message on stderr
+   va_end(argptr);
+   fflush(stderr);
+
+   if( stdlog ) {                   // If stdlog active
+     va_list logptr;                // Argument list pointer
+     va_start(logptr, fmt);         // Initialize va_ functions
+     vfprintf(stdlog, fmt, logptr);
+     va_end(logptr);                // Close va_ functions
+     fflush(stdlog);
+   }
+
+   exit(EXIT_FAILURE);
+}
+
+//----------------------------------------------------------------------------
+//
+// Subroutine-
 //       msgdump
 //
 // Purpose-
@@ -369,6 +406,12 @@ void
 {
    if( stdlog ) {
      lock_guard<decltype(mutex)> lock(mutex); // Single thread mode
+
+     struct timespec ticker;       // UTC time base
+     clock_gettime(CLOCK_REALTIME, &ticker);
+     double tod= (double)ticker.tv_sec;
+     tod      += (double)ticker.tv_nsec / 1'000'000'000.0;
+     fprintf(stdlog, "%16.5f ", tod);
 
      va_list argptr;                // Argument list pointer
      va_start(argptr, fmt);         // Initialize va_ functions

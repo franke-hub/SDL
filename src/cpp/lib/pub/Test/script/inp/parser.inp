@@ -1,8 +1,8 @@
 ; This is a comment line
 name with blanks = nwbValue       ; Line(2) has a name containing blanks
 vwbName = value with blanks       ; Line(3) has a value containing blanks
-goodie2 = "Malformed value        ; Line(4) has no closing quote
-" Doesn't matter.                 ; Line(5) has no closing quote
+baddie1 = "Incomplete value       ; Line(4) value has no closing quote
+" Incomplete name                 ; Line(5) name has no closing quote
 [ Doesn't matter.                 ; Line(6) has no closing bracket
          = Missing Name           ; Line(7) has no parameter name
                                   ; Line(8) is a valid comment line
@@ -18,8 +18,24 @@ this = thisisthelast=value        ; Line(16) is a duplicated line (OK)
 ;;----------------------------------------------------------------------------
 ;; Empty lines
 ;;----------------------------------------------------------------------------
-StandardEmpty=                    ; Standard empty symbol
-AlternateEmpty                    ; Alternate empty symbol
+StandardEmpty=                    ; Line(21) Standard empty symbol
+
+;;----------------------------------------------------------------------------
+;; Regression tests
+;;----------------------------------------------------------------------------
+"malformed name" oops = "NADA"    ; Line(26) missing '=' after quote
+baddie2 = "Malformed value" oops  ; Line(27) has data after quote
+baddie3                           ; Line(28) missing '='
+a =
+b = 2
+c = ; comment
+d = 4
+
+EmptyName= ; comment
+e = 5
+
+EmptyAlso=
+f = 6
 
 ;;----------------------------------------------------------------------------
 ;; More [] section lines
@@ -56,4 +72,3 @@ this = "[newsect]::this value"
 ;;----------------------------------------------------------------------------
 [section]
 this = "[section]::duplicated value"
-

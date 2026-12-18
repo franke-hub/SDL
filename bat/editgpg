@@ -17,7 +17,7 @@
 ##       Edit a GPG encrypted file.
 ##
 ## Last change date-
-##       2026/04/30
+##       2026/11/30
 ##
 ## Usage-
 ##       editgpg filename
@@ -150,7 +150,7 @@ rm $TEMP
 ## Edit, check resultant
 $EDITOR $GPGFILE
 if [[ ! -f "$GPGFILE" ]] ; then
-  echo "File \"$GPGFILE\" deleted. No change will occur."
+  echo "File \"$GPGFILE\" deleted. No changes made."
   exit 0
 fi
 
@@ -165,7 +165,7 @@ if [[ $rc != 0 ]] ; then
   echo ""
   cat $TEMP
   echo ""
-  echo "File \"$GPGFILE\" still exists; \"$GPGFILE.gpg\" probably invalid."
+  echo "File \"$GPGFILE\" still exists; \"$GPGFILE.gpg\" is probably invalid."
   echo "Consider using \"intogpg $GPGFILE\" to retry encrypting."
   rm $TEMP
   exit 2

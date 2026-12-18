@@ -1,13 +1,13 @@
 <!-- -------------------------------------------------------------------------
 //
-//       Copyright (c) 2023-2024 Frank Eskesen.
+//       Copyright (c) 2023-2026 Frank Eskesen.
 //
 //       This file is free content, distributed under cc by-sa version 4.0
 //       with attribution required.
 //       (See accompanying file LICENSE.BY_SA-4.0 or the original contained
 //       within https://creativecommons.org/licenses/by-sa/4.0/us/legalcode)
 //
-// SPDX-License-Identifier: CC-BY-4.0
+// SPDX-License-Identifier: CC-BY-SA-4.0
 //----------------------------------------------------------------------------
 //
 // Title-
@@ -17,7 +17,7 @@
 //       Debug.h reference manual
 //
 // Last change date-
-//       2024/09/24
+//       2026/10/07
 //
 -------------------------------------------------------------------------- -->
 ## pub::Debug
@@ -154,3 +154,6 @@ counterparts:
 | [vtraceh](./pub_debug.md#vtraceh) | Write (only) to the trace file, including heading information. |
 | [throwf](./pub_debug.md#throwf) | Write to stderr and the trace file, then throw an exception. |
 | [vthrowf](./pub_debug.md#vthrowf) | Write to stderr and the trace file, then throw an exception. |
+
+---
+[Back](./REFERENCE.md)

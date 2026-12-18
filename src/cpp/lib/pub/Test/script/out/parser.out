@@ -1,11 +1,17 @@
-5= open(S/script/inp/parser.inp)
+8= open(S/script/inp/parser.inp)
 []
 'name with blanks'='nwbValue'
 'vwbName'='value with blanks'
-'goodie2'=''
 'this'='thisisthelast=value'
 'StandardEmpty'=''
-'AlternateEmpty'=''
+'a'=''
+'b'='2'
+'c'=''
+'d'='4'
+'EmptyName'=''
+'e'='5'
+'EmptyAlso'=''
+'f'='6'
 'This'='This is not a duplicate'
 'that'='that is not a duplicate'
 'other'='other is a most excellent line'
@@ -29,7 +35,6 @@
 'that is not a duplicate'= get_value((null),that)
 'other is a most excellent line'= get_value((null),other)
 ''= get_value((null),StandardEmpty)
-''= get_value((null),AlternateEmpty)
 '(null)'= get_value((null),unknown)
 'follow value'= get_value(blank,follow name)
 'name contains leading/trailing blanks'= get_value(blank, this name )

@@ -1,13 +1,13 @@
 <!-- -------------------------------------------------------------------------
 //
-//       Copyright (c) 2024 Frank Eskesen.
+//       Copyright (c) 2024-2026 Frank Eskesen.
 //
 //       This file is free content, distributed under cc by-sa version 4.0
 //       with attribution required.
 //       (See accompanying file LICENSE.BY_SA-4.0 or the original contained
 //       within https://creativecommons.org/licenses/by-sa/4.0/us/legalcode)
 //
-// SPDX-License-Identifier: CC-BY-4.0
+// SPDX-License-Identifier: CC-BY-SA-4.0
 //----------------------------------------------------------------------------
 //
 // Title-
@@ -17,127 +17,112 @@
 //       Utf.h reference manual
 //
 // Last change date-
-//       2024/09/12
+//       2026/11/06
 //
 -------------------------------------------------------------------------- -->
+###### Defined in header <pub/Utf.h>
 ## pub::Utf
-\#include <pub/Utf.h>
+
+Utf.h provides UTF-8, UTF-16 and UTF-32 decoders and encoders.
 
 Terminology:
 - buffer: The (application-provided) storage area used for decoding and
 encoding.
-- column: A column is comprised of an initial (non-combining) Symbol plus the
+- column: A column is comprised of an initial (non-combining) Symbol plus
 combining Symbols that follow it.
 A column represents a glyph. Glyphs (for applications that support them)
-require only single display column.
-(As a special case, the first Symbol is always treated as non-combining.)
+require only a single display column.
+(As a special case, the first Symbol is always treated as if a blank preceded
+it.)
 - decoder: The object used for accessing a const encoded buffer.
-In addition to the decode method, methods are provided for positioning within
-the buffer.
+In addition to the decode method, methods are provided for positioning
+within the buffer.
 - encoder: The object used for encoding Symbols into a buffer.
 - native unit: The machine storage unit used by a decoder or encoder.
 - Symbol: A single UTF character (or "code point".)
 
 Native units:
-A native unit is the decoding or encoding data type.
-
-The utf8_decoder and utf8_encoder use utf8_t native units.
-Depending on a Symbol's value,
-1, 2, 3, or 4 native units are needed to represent a Symbol.
-
-The utf16_decoder and utf16_encoder use utf16_t native units.
+- The utf8_decoder and utf8_encoder use utf8_t native units.
+Depending on a Symbol's value, 1, 2, 3, or 4 native units are needed to
+represent it.
+- The utf16_decoder and utf16_encoder use utf16_t native units.
 Either 1 or 2 native units are needed to represent a Symbol.
-
-The utf32_decoder and utf32_encoder use utf32_t native units.
+- The utf32_decoder and utf32_encoder use utf32_t native units.
 Each native unit represents a Symbol.
 
-### Overview
+Usage notes:
+- All objects are defined in namespace `pub`.
+Including `<pub/Utf.i>` imports the Utf types, constants and static methods
+into the default namespace.
+(You generally shouldn't include Utf.i from a header file.)
+- Neither decoders nor encoders allocate storage.
+All storage areas are provided and managed by the application.
+- A decoder never modifies its buffer, and the application must not modify
+a buffer while a decoder is using it.
+- An encoder's buffer address and length are set when it's constructed or
+reset.
+Buffer content and indexing are updated by encoding, copy, or assignment.
+- When decoding or encoding, invalid encodings are silently replaced by
+UNI_REPLACEMENT, the Unicode error replacement character.
 
-All objects are defined in namespace 'pub'.
+Copy and assignment into a decoder:
+- Assignment or copy into a target decoder from a source decoder or encoder
+sets the target decoder's address and length from the source, and resets
+the target decoder's position to the beginning of the buffer.
+- No data is moved: the target decoder *shares* the source buffer.
+After an encoder to decoder assignment, the encoder must not modify the
+buffer area it shares with the decoder.
+- The source must use the same UTF type as the target decoder.
 
-Utf.h contains seven objects:
-- class Utf: This is the base class for all UTF decoders and encoders.
-It includes type definitions, enumerations, constants, and static methods.
-- struct utf8_decoder:  The UTF-8  native unit decoder.
-- struct utf16_decoder: The UTF-16 native unit decoder.
-- struct utf32_decoder: The UTF-32 native unit decoder.
-- struct utf8_encoder:  The UTF-8  native unit encoder.
-- struct utf16_encoder: The UTF-16 native unit encoder.
-- struct utf32_encoder: The UTF-32 native unit encoder.
+Copy and assignment into an encoder:
+- Assignment or copy into a target encoder from a source encoder or decoder
+is always a copy operation:
+  - The target encoder is reset (its column and offset are set to zero.)
+  - Symbols are decoded from (a decoder copy of) the source and encoded
+into the target encoder, one by one. The source is never modified.
+  - If a Symbol doesn't fit in the target buffer, encoding stops and
+pub::utf_overflow_error is thrown.
+- A Byte Order Mark is never copied into a utf8_encoder.
 
-Additionally, two std::exceptions are extended:
-- class pub::utf_invalid_argument: Thrown when an argument is rejected.
-(base class: std::invalid_argument)
-- class pub::utf_overflow_error: Thrown during an assignment operation when a
-(target) encoder buffer cannot completely contain the source buffer.
-(base class: std::overflow_error)
+** <a id="Utf_classes">Utf Classes</a> **
+| Class             | Description
+| :---------------- | :--------------------------------------------------- |
+| [Utf](#Utf) | The base for all decoders and encoders: types, constants, and static methods |
+| [utf8_decoder](#utf8_decoder) | The UTF-8 decoder |
+| [utf16_decoder](#utf16_decoder) | The UTF-16 decoder |
+| [utf32_decoder](#utf32_decoder) | The UTF-32 decoder |
+| [utf8_encoder](#utf8_encoder) | The UTF-8 encoder |
+| [utf16_encoder](#utf16_encoder) | The UTF-16 encoder |
+| [utf32_encoder](#utf32_encoder) | The UTF-32 encoder |
+| [utf_invalid_argument](#exceptions) | Exception: an argument was rejected |
+| [utf_overflow_error](#exceptions) | Exception: an encoder buffer is too small |
 
-Neither decoders nor encoders allocate storage.
-All storage areas are provided by and managed by the application.
-All decoder and encoder destructors are default destructors.
-They don't do anything.
+<!-- ===================================================================== -->
+#### <a id="Utf">pub::Utf</a>
 
-All decoders use similar interfaces.
-Decoder buffer data never changes.
-(Decoder methods never modify the buffer.
-An decoder's buffer must never be modified by the application.)
-
-Likewise, all encoders use similar interfaces.
-The encoder's constructor is given a buffer address and length.
-Once set, the buffer address and length are never modified.
-Buffer content and indexing are updated by copy, encoding, or assignment.
-
-Copy and assignment operations for decoders:
-   Assignment or copy into a target decoder from a source decoder sets the
-target decoder's address and length from the source decoder, and resets the
-target decoder's position (to the beginning of the buffer.)
-The source and target decoders are then indexed separately.
-A source decoder may only be copied into a target decoder of the same type.
-
-   Assignment or copy into a target decoder from a source encoder sets the
-target decoder's address and length from the source encoder, and resets the
-target decoder's position (to the beginning of the buffer.)
-A source encoder may only be copied into a target decoder of the same UTF type.
-Copy and assignment into a decoder does not involve data movement. The target
-decoder always *shares* the source buffer.
-Note that after an encoder to decoder assignment, the encoder must not then
-modify the buffer area it shared with the decoder.
-
-Copy and assignment operations for encoders:
-   Assignment or copy into a target encoder from a source encoder or decoder
-is always a copy operation. It proceeds as follows:
-- The encoder is reset (its column and offset are set to zero)
-- A decoder copy of the source is created. (The source encoder or decoder
-is never modified)
-- One by one, Symbols are decoded from the decoder copy and encoded into
-the target encoder.
-If the Symbol can't be encoded because there's no room in the buffer,
-the pub::utf_overflow_error exception is thrown and encoding terminates.
-
-A Byte-Order-Mark is never copied into a utf8_encoder.
-
-------------------------------------------------------------------------------
-
-### class UTF
-
-Typedefs:
+Types:
 ```
-typedef uint8_t        utf8_t;      // The UTF-8  native unit type
-typedef uint16_t       utf16_t;     // The UTF-16 native unit type
-typedef uint32_t       utf32_t;     // The UTF-32 native unit type
+typedef uint8_t        utf8_t;      // The UTF-8    native unit type
+typedef uint16_t       utf16_t;     // The UTF-16   native unit type
+typedef uint16_t       utf16BE_t;   // The UTF-16BE native unit type
+typedef uint16_t       utf16LE_t;   // The UTF-16LE native unit type
+typedef uint32_t       utf32_t;     // The UTF-32   native unit type
+typedef uint32_t       utf32BE_t;   // The UTF-32BE native unit type
+typedef uint32_t       utf32LE_t;   // The UTF-32LE native unit type
 
-typedef size_t         Count;       // A Column or Symbol count
-typedef size_t         Index;       // A Column or Symbol index
+typedef size_t         Count;       // A Symbol or column count
+typedef size_t         Index;       // A Symbol or column index
 typedef size_t         Length;      // Length in native units
 typedef size_t         Offset;      // Offset/index in native units
-typedef uint32_t       Symbol;      // A UTF Symbol (code point)
+typedef utf32_t        Symbol;      // A UTF Symbol (code point)
 ```
 
-Enumerations:
+Constants:
 ```
-enum
+enum                                // Unicode characters
 {  BYTE_ORDER_MARK=    0x0000'FEFF  // Big endian Byte Order Mark, a.k.a BOM
 ,  MARK_ORDER_BYTE=    0x0000'FFFE  // Little endian Byte Order Mark
+,  BYTE_ORDER_MARK32=  0x0000'FEFF  // 32-bit big endian Byte Order Mark
 ,  MARK_ORDER_BYTE32=  0xFFFE'0000  // 32-bit little endian Byte Order Mark
 ,  UNI_REPLACEMENT=    0x0000'FFFD  // Unicode error replacement character
 };
@@ -146,33 +131,146 @@ enum MODE                           // Decoding/encoding mode
 {  MODE_RESET= 0                    // Mode undefined, big endian assumed
 ,  MODE_BE                          // Big endian mode
 ,  MODE_LE                          // Little endian mode
-}; // enum MODE
+};
+
+static const Symbol    UTF_EOF;     // decode: No Symbols remain
 ```
 
-Static constants:
-```
-constexpr static const utf32_t      // (UTF_EOF is an invalid UTF Symbol)
-                       UTF_EOF= EOF; // Method decode: No characters remain
-```
+Static methods:
+- `static bool is_combining(Symbol code);` TRUE iff `code` is a combining
+character.
+- `static bool is_unicode(Symbol code);` TRUE iff `code` is within the
+Unicode range.
+- `static Length utflen(const utf8_t* addr);` (also utf16_t and utf32_t)
+The length, in native units, of a zero-terminated string.
 
-------------------------------------------------------------------------------
+<!-- ===================================================================== -->
+#### <a id="exceptions">Exceptions</a>
 
-### [Decoders]
-- [utf8_decoder ](./pub_utf.md#decoder08)
-- [utf16_decoder](./pub_utf.md#decoder16)
-- [utf32_decoder](./pub_utf.md#decoder32)
+- `pub::utf_invalid_argument` (a std::invalid_argument):
+Thrown when an argument is rejected.
+- `pub::utf_overflow_error` (a std::overflow_error):
+Thrown by an assignment operation when the target encoder's buffer cannot
+contain all of the source.
 
-### [Encoders]
-- [utf8_encoder ](./pub_utf.md#encoder08)
-- [utf16_encoder](./pub_utf.md#encoder16)
-- [utf32_encoder](./pub_utf.md#encoder32)
+<!-- ===================================================================== -->
+#### <a id="utf8_decoder">[utf8_decoder](./pub_utf-decoder08.md#header)</a>
+| Method | Purpose |
+|--------|---------|
+| [attributes](./pub_utf-decoder08.md#attrib) | Decoder attributes. |
+| [constructor](./pub_utf-decoder08.md#constr) | Decoder constructors. |
+| [assignment](./pub_utf-decoder08.md#assign) | Assignment operators. |
+| [debug](./pub_utf-decoder08.md#debugd) | Debugging display. |
+| [get_column_count](./pub_utf-decoder08.md#get-cc) | Get the total column count. |
+| [get_column_index](./pub_utf-decoder08.md#get-ci) | Get the current column index. |
+| [get_length](./pub_utf-decoder08.md#get-ln) | Get the decoder buffer length. |
+| [get_offset](./pub_utf-decoder08.md#get-of) | Get the current offset. |
+| [get_symbol_count](./pub_utf-decoder08.md#get-sc) | Get the total symbol count. |
+| [is_combining](./pub_utf-decoder08.md#iscomb) | Test for combining Symbol. |
+| [set_column_index](./pub_utf-decoder08.md#set-ci) | Set the current column index. |
+| [set_symbol_index](./pub_utf-decoder08.md#set-si) | Set the current Symbol index. |
+| [copy_column](./pub_utf-decoder08.md#copycc) | Copy the current column. |
+| [current](./pub_utf-decoder08.md#curent) | Get the current Symbol. |
+| [decode](./pub_utf-decoder08.md#decode) | Decode the current Symbol. |
+| [reset](./pub_utf-decoder08.md#resets) | Reset the decoder. |
 
-------------------------------------------------------------------------------
-### Example:
+<!-- ===================================================================== -->
+#### <a id="utf16_decoder">[utf16_decoder](./pub_utf-decoder16.md#header)</a>
+| Method | Purpose |
+|--------|---------|
+| [attributes](./pub_utf-decoder16.md#attrib) | Decoder attributes. |
+| [constructor](./pub_utf-decoder16.md#constr) | Decoder constructors. |
+| [assignment](./pub_utf-decoder16.md#assign) | Assignment operators. |
+| [debug](./pub_utf-decoder16.md#debugd) | Debugging display. |
+| [get_column_count](./pub_utf-decoder16.md#get-cc) | Get the total column count. |
+| [get_column_index](./pub_utf-decoder16.md#get-ci) | Get the current column index. |
+| [get_length](./pub_utf-decoder16.md#get-ln) | Get the decoder buffer length. |
+| [get_mode](./pub_utf-decoder16.md#get-md) | Get the decoder MODE. |
+| [get_offset](./pub_utf-decoder16.md#get-of) | Get the current offset. |
+| [get_origin](./pub_utf-decoder16.md#get-or) | Get the first data Symbol offset. |
+| [get_symbol_count](./pub_utf-decoder16.md#get-sc) | Get the total symbol count. |
+| [is_combining](./pub_utf-decoder16.md#iscomb) | Test for combining Symbol. |
+| [set_column_index](./pub_utf-decoder16.md#set-ci) | Set the current column index. |
+| [set_mode](./pub_utf-decoder16.md#set-md) | Set the decoder MODE. |
+| [set_symbol_index](./pub_utf-decoder16.md#set-si) | Set the current Symbol index. |
+| [copy_column](./pub_utf-decoder16.md#copycc) | Copy the current column. |
+| [current](./pub_utf-decoder16.md#curent) | Get the current Symbol. |
+| [decode](./pub_utf-decoder16.md#decode) | Decode the current Symbol. |
+| [reset](./pub_utf-decoder16.md#resets) | Reset the decoder. |
+
+<!-- ===================================================================== -->
+#### <a id="utf32_decoder">[utf32_decoder](./pub_utf-decoder32.md#header)</a>
+| Method | Purpose |
+|--------|---------|
+| [attributes](./pub_utf-decoder32.md#attrib) | Decoder attributes. |
+| [constructor](./pub_utf-decoder32.md#constr) | Decoder constructors. |
+| [assignment](./pub_utf-decoder32.md#assign) | Assignment operators. |
+| [debug](./pub_utf-decoder32.md#debugd) | Debugging display. |
+| [get_column_count](./pub_utf-decoder32.md#get-cc) | Get the total column count. |
+| [get_column_index](./pub_utf-decoder32.md#get-ci) | Get the current column index. |
+| [get_length](./pub_utf-decoder32.md#get-ln) | Get the decoder buffer length. |
+| [get_mode](./pub_utf-decoder32.md#get-md) | Get the decoder MODE. |
+| [get_offset](./pub_utf-decoder32.md#get-of) | Get the current offset. |
+| [get_origin](./pub_utf-decoder32.md#get-or) | Get the first data Symbol offset. |
+| [get_symbol_count](./pub_utf-decoder32.md#get-sc) | Get the total symbol count. |
+| [is_combining](./pub_utf-decoder32.md#iscomb) | Test for combining Symbol. |
+| [set_column_index](./pub_utf-decoder32.md#set-ci) | Set the current column index. |
+| [set_mode](./pub_utf-decoder32.md#set-md) | Set the decoder MODE. |
+| [set_symbol_index](./pub_utf-decoder32.md#set-si) | Set the current Symbol index. |
+| [copy_column](./pub_utf-decoder32.md#copycc) | Copy the current column. |
+| [current](./pub_utf-decoder32.md#curent) | Get the current Symbol. |
+| [decode](./pub_utf-decoder32.md#decode) | Decode the current Symbol. |
+| [reset](./pub_utf-decoder32.md#resets) | Reset the decoder. |
+
+<!-- ===================================================================== -->
+#### <a id="utf8_encoder">[utf8_encoder](./pub_utf-encoder08.md#header)</a>
+| Method | Purpose |
+|--------|---------|
+| [attributes](./pub_utf-encoder08.md#attrib) | Encoder attributes. |
+| [constructor](./pub_utf-encoder08.md#constr) | Encoder constructors. |
+| [assignment](./pub_utf-encoder08.md#assign) | Assignment operators. |
+| [debug](./pub_utf-encoder08.md#debugd) | Debugging display. |
+| [get_column_index](./pub_utf-encoder08.md#get-ci) | Get the current column index. |
+| [get_offset](./pub_utf-encoder08.md#get-of) | Get the current offset. |
+| [encode](./pub_utf-encoder08.md#encode) | Encode a Symbol. |
+| [reset](./pub_utf-encoder08.md#resets) | Reset the encoder. |
+
+<!-- ===================================================================== -->
+#### <a id="utf16_encoder">[utf16_encoder](./pub_utf-encoder16.md#header)</a>
+| Method | Purpose |
+|--------|---------|
+| [attributes](./pub_utf-encoder16.md#attrib) | Encoder attributes. |
+| [constructor](./pub_utf-encoder16.md#constr) | Encoder constructors. |
+| [assignment](./pub_utf-encoder16.md#assign) | Assignment operators. |
+| [debug](./pub_utf-encoder16.md#debugd) | Debugging display. |
+| [get_column_index](./pub_utf-encoder16.md#get-ci) | Get the current column index. |
+| [get_mode](./pub_utf-encoder16.md#get-md) | Get the encoder MODE. |
+| [get_offset](./pub_utf-encoder16.md#get-of) | Get the current offset. |
+| [set_mode](./pub_utf-encoder16.md#set-md) | Set the encoder MODE. |
+| [encode](./pub_utf-encoder16.md#encode) | Encode a Symbol. |
+| [reset](./pub_utf-encoder16.md#resets) | Reset the encoder. |
+
+<!-- ===================================================================== -->
+#### <a id="utf32_encoder">[utf32_encoder](./pub_utf-encoder32.md#header)</a>
+| Method | Purpose |
+|--------|---------|
+| [attributes](./pub_utf-encoder32.md#attrib) | Encoder attributes. |
+| [constructor](./pub_utf-encoder32.md#constr) | Encoder constructors. |
+| [assignment](./pub_utf-encoder32.md#assign) | Assignment operators. |
+| [debug](./pub_utf-encoder32.md#debugd) | Debugging display. |
+| [get_column_index](./pub_utf-encoder32.md#get-ci) | Get the current column index. |
+| [get_mode](./pub_utf-encoder32.md#get-md) | Get the encoder MODE. |
+| [get_offset](./pub_utf-encoder32.md#get-of) | Get the current offset. |
+| [set_mode](./pub_utf-encoder32.md#set-md) | Set the encoder MODE. |
+| [encode](./pub_utf-encoder32.md#encode) | Encode a Symbol. |
+| [reset](./pub_utf-encoder32.md#resets) | Reset the encoder. |
+
+<!-- ===================================================================== -->
+#### Example
 This example converts UTF-8 strings into UTF-16 strings, reading each UTF-8
-string from stdin and and writing the UTF-16 to stdout.
+string from stdin and writing the UTF-16 to stdout.
 
-```
+```cpp
 #include <cstdio>                   // For EOF
 #include <exception>                // For std::runtime_error
 #include "pub/Utf.i"                // Import Utf.h symbols into namespace
@@ -227,3 +325,6 @@ int main() {
    }
 }
 ```
+
+---
+[Back](./REFERENCE.md)

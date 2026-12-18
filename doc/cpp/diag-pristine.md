@@ -1,13 +1,13 @@
 <!-- -------------------------------------------------------------------------
 //
-//       Copyright (c) 2023 Frank Eskesen.
+//       Copyright (c) 2023-2026 Frank Eskesen.
 //
 //       This file is free content, distributed under cc by-sa version 4.0
 //       with attribution required.
 //       (See accompanying file LICENSE.BY_SA-4.0 or the original contained
 //       within https://creativecommons.org/licenses/by-sa/4.0/us/legalcode)
 //
-// SPDX-License-Identifier: CC-BY-4.0
+// SPDX-License-Identifier: CC-BY-SA-4.0
 //----------------------------------------------------------------------------
 //
 // Title-
@@ -17,7 +17,7 @@
 //       diag-pristine.h reference manual
 //
 // Last change date-
-//       2023/12/14
+//       2026/10/07
 //
 -------------------------------------------------------------------------- -->
 ## pub::diag::Pristine
@@ -50,3 +50,6 @@ in addition to the error message the object content is dumped.
 Checks the Pristine object for consistency.
 The return code is zero if the the object is consistent.
 If inconsistent, an error message is written and the return code is non-zero.
+
+---
+[Back](./REFERENCE.md)

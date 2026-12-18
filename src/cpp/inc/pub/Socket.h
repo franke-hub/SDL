@@ -17,7 +17,7 @@
 //       Standard socket (including openssl sockets) wrapper.
 //
 // Last change date-
-//       2026/06/28
+//       2026/10/17
 //
 // Implementation notes-
 //       Error recovery is the user's responsibility.
@@ -31,6 +31,8 @@
 
 #include <atomic>                   // For std::atomic
 #include <functional>               // For std::function
+#include <mutex>                    // For std::mutex
+#include <stdexcept>                // For std::runtime_error
 #include <string>                   // For std::string
 
 #include <fcntl.h>                  // For fcntl
@@ -41,14 +43,13 @@
 #include <sys/socket.h>             // For socket methods
 
 #include <pub/Exception.h>          // For pub::Exception
-#include <pub/Object.h>             // For base class, ...
-#include <pub/mutex.h>              // For pub::mutex
 
 _LIBPUB_BEGIN_NAMESPACE_VISIBILITY(default)
 //----------------------------------------------------------------------------
 // SocketException | Thrown when an invalid parameter is detected
 //----------------------------------------------------------------------------
-class SocketException : public Exception { using Exception::Exception;
+class SocketException : public pub::Exception {
+   using pub::Exception::Exception;
 }; // class SocketException
 
 //----------------------------------------------------------------------------
@@ -63,7 +64,7 @@ class SocketException : public Exception { using Exception::Exception;
 //       Standard socket wrapper.
 //
 //----------------------------------------------------------------------------
-class Socket : public Object {      // Standard posix socket wrapper
+class Socket {                      // Standard posix socket wrapper
 public:
 //----------------------------------------------------------------------------
 // Socket::sockaddr_x | Extended sockaddr (currently only used for AF_UNIX)
@@ -130,7 +131,7 @@ typedef std::function<void(int)>    f_select; // Select event handler type
 // Socket::Attributes
 //----------------------------------------------------------------------------
 protected:
-pub::mutex             mutex;       // Open/close mutex
+std::mutex             mutex;       // Open/close mutex
 f_select               h_select;    // Selection event handler
 
 int                    handle= CLOSED; // The socket handle (handle)
@@ -169,7 +170,7 @@ virtual void
 protected:
 _LIBPUB_PRINTF(2,3)
 static void
-   trace(                           // Trace socket operation
+   debug_io(                        // Socket operation debug message
      int               line,        // For this source code line
      const char*       fmt,         // Format string
                        ...);        // The PRINTF argument list
@@ -508,7 +509,7 @@ virtual void
 protected:
 _LIBPUB_PRINTF(3,4)
 virtual void
-   trace(                           // Trace socket operation
+   debug_io(                        // Socket operation debug message
      int               line,        // For this source code line
      const char*       fmt,         // Format string
                        ...) const;  // The PRINTF argument list

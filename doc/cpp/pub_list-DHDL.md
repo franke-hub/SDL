@@ -1,13 +1,13 @@
 <!-- -------------------------------------------------------------------------
 //
-//       Copyright (c) 2025 Frank Eskesen.
+//       Copyright (c) 2025-2026 Frank Eskesen.
 //
 //       This file is free content, distributed under cc by-sa version 4.0
 //       with attribution required.
 //       (See accompanying file LICENSE.BY_SA-4.0 or the original contained
 //       within https://creativecommons.org/licenses/by-sa/4.0/us/legalcode)
 //
-// SPDX-License-Identifier: CC-BY-4.0
+// SPDX-License-Identifier: CC-BY-SA-4.0
 //----------------------------------------------------------------------------
 //
 // Title-
@@ -17,7 +17,7 @@
 //       List.h reference manual: DHDL_list<T>
 //
 // Last change date-
-//       2025/10/05
+//       2026/11/06
 //
 -------------------------------------------------------------------------- -->
 ###### Defined in header <pub/List.h>
@@ -27,7 +27,7 @@ See also: [`DHDL_list<T>::iterator`](./pub_list-DHDL_iter.md)
 
 #### Definition: "link set"
 A link set is a set of links bounded by a head and a tail link.
-While a DHDL_list<T> contains an entire link set, portions of the list
+While a DHDL_list\<T> contains an entire link set, portions of the list
 comprise a link set as long as the head link precedes the tail link in the
 List.
 
@@ -179,3 +179,6 @@ int main() {
    return 0;
 }
 ```
+
+---
+[Back](./List.md) | [Reference manual](./REFERENCE.md)

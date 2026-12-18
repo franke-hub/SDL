@@ -17,7 +17,7 @@
 //       Quick verification tests.
 //
 // Last change date-
-//       2026/03/22
+//       2026/12/15
 //
 //----------------------------------------------------------------------------
 #include <iostream>                 // For std::cout
@@ -40,7 +40,6 @@
 #include "pub/Reporter.h"           // For pub::Reporter
 #include "pub/Signals.h"            // See test_Signals
 #include "pub/Statistic.h"          // For pub::Statistic
-#include "pub/String.h"             // For pub::String (Experimental)
 #include "pub/System.h"             // For pub::System::debug test
 #include "pub/Thread.h"             // For pub::Thread
 #include "pub/Trace.h"              // See test_Trace
@@ -90,7 +89,7 @@ static int             opt_misc= false; // --misc
 static int             opt_mutex= false; // --mutex
 static int             opt_report= false; // --report
 static int             opt_signals= false; // --signals
-static int             opt_string= false; // (Only set if --all)
+//     int             opt_string= false; // (Only set if --all)
 static int             opt_trace= false; // --trace
 
 static struct option   opts[]=      // Options
@@ -302,7 +301,7 @@ static inline int
 
    if( opt_verbose ) {
      Dictionary dict((const char**)dict_list); // Compilation/Load test
-     dict.debug("Usage test");
+     dict.debug("Usage test", opt_verbose);
 
      if( opt_verbose > 5) {
        debugf("Full dictionary\n");
@@ -683,7 +682,8 @@ static inline int
 
    errno= 0;                        // No error
 
-   // Test atoi, atol, atox --------------------------------------------------
+   //-------------------------------------------------------------------------
+   // Test atoi, atol, atox
    error_count += MUST_EQ(atoi("1234567890"), 1234567890);
    error_count += MUST_EQ(atol("123456789012345"), 123456789012345L);
    error_count += MUST_EQ(atox("12abcdefABCDEF"), 0x12abcdefABCDEF);
@@ -720,69 +720,117 @@ static inline int
    error_count += MUST_EQ(atoi("-2147483648"), INT_MIN);
    error_count += MUST_EQ(errno, 0);
    if( opt_hcdm )
-     printf("%4d %d %d\n", __LINE__, errno, atoi("-2147483648"));
+     printf("%4d %2d, %d\n", __LINE__, errno, atoi("-2147483648"));
+
+   errno= 0; atoi("-2147483649");
+   error_count += MUST_EQ(errno, ERANGE);
+   if( opt_hcdm )
+     printf("%4d %2d, %u\n", __LINE__, errno, atoi("-2147483649"));
 
    errno= 0;
    error_count += MUST_EQ(atoi(" 0x80000000"), INT_MIN);
    error_count += MUST_EQ(errno, 0);
    if( opt_hcdm )
-     printf("%4d %d %d %x\n", __LINE__, errno
-           , atoi(" 0x80000000"), atoi(" 0x80000000"));
+     printf("%4d %2d, 0x%x\n", __LINE__, errno, atoi(" 0x80000000"));
 
-   errno= 0; atoi("-2147483649");
+   errno= 0; atoi(" 0x100000000");
    error_count += MUST_EQ(errno, ERANGE);
    if( opt_hcdm )
-     printf("%4d %d\n", __LINE__, errno);
+     printf("%4d %2d, 0x%x\n", __LINE__, errno, atoi(" 0x100000000"));
 
    errno= 0;
    error_count += MUST_EQ(atol(" 9223372036854775807"), 9223372036854775807L);
    error_count += MUST_EQ(errno, 0);
    if( opt_hcdm )
-     printf("%4d %d, %ld\n", __LINE__, errno, atol(" 9223372036854775807"));
+     printf("%4d %2d, %ld\n", __LINE__, errno, atol(" 9223372036854775807"));
 
    errno= 0;
    error_count += MUST_EQ(atol("+9223372036854775807"), +9223372036854775807L);
    error_count += MUST_EQ(errno, 0);
    if( opt_hcdm )
-     printf("%4d %d, %ld\n", __LINE__, errno, atol("+9223372036854775807"));
+     printf("%4d %2d, %ld\n", __LINE__, errno, atol("+9223372036854775807"));
 
-   errno= 0; atol("9223372036854775808");
+   errno= 0; atol(" 9223372036854775808");
    error_count += MUST_EQ(errno, ERANGE);
    if( opt_hcdm )
-     printf("%4d %d\n", __LINE__, errno);
+     printf("%4d %2d, %ld\n", __LINE__, errno, atol(" 9223372036854775808"));
 
    errno= 0;
    error_count += MUST_EQ(atol("-9223372036854775808"), LONG_MIN);
    error_count += MUST_EQ(errno, 0);
    if( opt_hcdm )
-     printf("%4d %d, %ld\n", __LINE__, errno, atol("-9223372036854775808"));
+     printf("%4d %2d, %ld\n", __LINE__, errno, atol("-9223372036854775808"));
+
+   errno= 0; atol("-9223372036854775809");
+   error_count += MUST_EQ(errno, ERANGE);
+   if( opt_hcdm )
+     printf("%4d %2d, %ld\n", __LINE__, errno, atol("-9223372036854775809"));
 
    errno= 0;
    error_count += MUST_EQ(atol(" 0X8000000000000000"), LONG_MIN);
    error_count += MUST_EQ(errno, 0);
    if( opt_hcdm )
-     printf("%4d %d, %ld\n", __LINE__, errno, atol(" 0X8000000000000000"));
-
-   errno= 0; atol("-9223372036854775809");
-   error_count += MUST_EQ(errno, ERANGE);
-   if( opt_hcdm )
-     printf("%4d %d\n", __LINE__, errno);
+     printf("%4d %2d, 0x%lx\n", __LINE__, errno, atol(" 0X8000000000000000"));
 
    errno= 0; atol(" 0X10000000000000000");
    error_count += MUST_EQ(errno, ERANGE);
    if( opt_hcdm )
-     printf("%4d %d\n", __LINE__, errno);
+     printf("%4d %2d, 0x%lx\n", __LINE__, errno, atol(" 0X10000000000000000"));
 
-   // Test utility::to_string(std::thread::id) -------------------------------
+   // Regression error checks
+   errno= 0; atol("20000000000000000000");
+   error_count += MUST_EQ(errno, ERANGE);
+   if( opt_hcdm )
+     printf("%4d %2d, %ld\n", __LINE__, errno, atol("20000000000000000000"));
+
+   errno= 0;
+   error_count += MUST_EQ(atol("000000000000000000000"), 0);
+   error_count += MUST_EQ(errno, 0);
+   if( opt_hcdm )
+     printf("%4d %2d, %lu\n", __LINE__, errno, atol("000000000000000000000"));
+
+   errno= 0;
+   error_count += MUST_EQ(atol("000000000000000000003"), 3);
+   error_count += MUST_EQ(errno, 0);
+   if( opt_hcdm )
+     printf("%4d %2d, %lu\n", __LINE__, errno, atol("000000000000000000003"));
+
+   errno= 0; atoui("18446744073709551615");
+   error_count += MUST_EQ(errno, ERANGE);
+   if( opt_hcdm )
+     printf("%4d %2d, %u\n", __LINE__, errno, atoui("18446744073709551615"));
+
+   errno= 0;
+   error_count += MUST_EQ(atoul("18446744073709551615"), ULONG_MAX);
+   error_count += MUST_EQ(errno, 0);
+   if( opt_hcdm )
+     printf("%4d %2d, %lu\n", __LINE__, errno, atoul("18446744073709551615"));
+
+   errno= 0; atoul("18446744073709551616");
+   error_count += MUST_EQ(errno, ERANGE);
+   if( opt_hcdm )
+     printf("%4d %2d, %lu\n", __LINE__, errno, atoul("18446744073709551616"));
+
+   errno= 0; atoul("20000000000000000000");
+   error_count += MUST_EQ(errno, ERANGE);
+   if( opt_hcdm )
+     printf("%4d %2d, %lu\n", __LINE__, errno, atoul("20000000000000000000"));
+
+   //-------------------------------------------------------------------------
+   // Test utility::to_string(std::thread::id)
    std::thread::id tid= std::this_thread::get_id();
    if( opt_verbose )
      printf("std::thread::id(%s)\n", utility::to_string(tid).c_str());
 
-   // Test wildchar ----------------------------------------------------------
-static constexpr const char* const lazy=
-       "The quick Brown fox jumps over the lazy dog.";
+   //-------------------------------------------------------------------------
+   // Test wildchar
 static constexpr const char* const good=
        "Now is the time for all GOOD men to come to the aid of their party.";
+static constexpr const char* const lazy=
+       "The quick Brown fox jumps over the lazy dog.";
+static constexpr const char* const star=
+       "The quick Brown fox jump* over the *star* dog.";
+
    error_count += VERIFY( wildchar::strcmp("*", "anything") == 0);
    error_count += VERIFY( wildchar::strcmp("*", "") == 0);
    error_count += VERIFY( wildchar::strcmp("this", "this") == 0);
@@ -817,12 +865,24 @@ static constexpr const char* const good=
    error_count += VERIFY( wildchar::strcasecmp("NOW*", good) == 0);
    error_count += VERIFY( wildchar::strcasecmp("**NOW* is THE time*to **PARTY**", good) == 0);
 
-   // Test demangle ----------------------------------------------------------
-   Object object;
+   error_count += VERIFY( wildchar::strcmp("*fox jump\\* over*dog.", star) == 0);
+   error_count += VERIFY( wildchar::strcmp("*fox jump\\* over*DOG.", star) != 0);
+   error_count += VERIFY( wildchar::strcmp("*DOG*", star) != 0);
+   error_count += VERIFY( wildchar::strcmp("The*\\*star\\*", star) != 0);
+   error_count += VERIFY( wildchar::strcmp("THE*", star) != 0);
+   error_count += VERIFY( wildchar::strcmp("*\\*star\\* DOG.", star) != 0);
+
+   error_count += VERIFY( wildchar::strcasecmp("*fox jump\\* over*dog.", star) == 0);
+   error_count += VERIFY( wildchar::strcasecmp("*fox JUMP\\* over*DOG.", star) == 0);
+   error_count += VERIFY( wildchar::strcasecmp("*DOG*", star) == 0);
+   error_count += VERIFY( wildchar::strcasecmp("The*\\*star\\*", star) != 0);
+   error_count += VERIFY( wildchar::strcasecmp("* the \\*star\\* DOG.", star) == 0);
+
+   //-------------------------------------------------------------------------
+   // Test demangle
    string S= demangle(typeid(pub::utility::demangle));
    error_count += VERIFY(S == "std::string (std::type_info const&)");
 
-   error_count += VERIFY(demangle(typeid(object)) == "pub::Object");
    error_count += VERIFY(demangle(typeid(nullptr)) == "decltype(nullptr)");
 
    Exception* X= new IndexException("IX test");
@@ -1254,9 +1314,10 @@ static inline int
 //       test_String
 //
 // Purpose-
-//       (Minimally) test ~/src/cpp/inc/pub/String.h
+//       (OBSOLETE) test ~/src/cpp/inc/pub/String.h
 //
 //----------------------------------------------------------------------------
+#if 0
 static inline int
    test_String( void )              // Test pub/String.h
 {
@@ -1302,6 +1363,7 @@ static inline int
 
    return error_count;
 }
+#endif
 
 //----------------------------------------------------------------------------
 //
@@ -1589,7 +1651,7 @@ extern int                          // Return code
        opt_mutex= true;
        opt_report= true;
        opt_signals= true;
-       opt_string= true;
+       // opt_string= true;
        // opt_trace= true;          // Select separately (needs validation)
      }
 
@@ -1617,7 +1679,7 @@ extern int                          // Return code
      if( opt_mutex )   error_count += test_mutex();
      if( opt_report)   error_count += test_Reporter();
      if( opt_signals ) error_count += test_Signals();
-     if( opt_string )  error_count += test_String();
+     // if( opt_string )  error_count += test_String();
      if( opt_trace )   error_count += test_Trace();
 //   if( true )        error_count += test_dirty(); // Optional bringup test
 

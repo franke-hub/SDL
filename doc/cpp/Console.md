@@ -1,13 +1,13 @@
 <!-- -------------------------------------------------------------------------
 //
-//       Copyright (c) 2023 Frank Eskesen.
+//       Copyright (c) 2023-2026 Frank Eskesen.
 //
 //       This file is free content, distributed under cc by-sa version 4.0
 //       with attribution required.
 //       (See accompanying file LICENSE.BY_SA-4.0 or the original contained
 //       within https://creativecommons.org/licenses/by-sa/4.0/us/legalcode)
 //
-// SPDX-License-Identifier: CC-BY-4.0
+// SPDX-License-Identifier: CC-BY-SA-4.0
 //----------------------------------------------------------------------------
 //
 // Title-
@@ -17,7 +17,7 @@
 //       Console.h reference manual
 //
 // Last change date-
-//       2023/11/16
+//       2026/10/07
 //
 -------------------------------------------------------------------------- -->
 ## pub::Console
@@ -39,3 +39,6 @@ automatic character echoing.
 | [start](./pub_console.md#start) | Start Console operation. |
 | [stop](./pub_console.md#stop) | Stop Console operation. |
 | [wait](./pub_console.md#wait) | Wait for Console stop. |
+
+---
+[Back](./REFERENCE.md)

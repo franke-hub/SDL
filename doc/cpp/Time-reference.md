@@ -7,7 +7,7 @@
 //       (See accompanying file LICENSE.BY_SA-4.0 or the original contained
 //       within https://creativecommons.org/licenses/by-sa/4.0/us/legalcode)
 //
-// SPDX-License-Identifier: CC-BY-4.0
+// SPDX-License-Identifier: CC-BY-SA-4.0
 //----------------------------------------------------------------------------
 //
 // Title-
@@ -17,7 +17,7 @@
 //       PUB Library, time representation
 //
 // Last change date-
-//       2026/04/30
+//       2026/11/06
 //
 -------------------------------------------------------------------------- -->
 # Time Representation: Clock, Julian, Calendar
@@ -97,7 +97,8 @@ Represents time as a continuous fractional count of days.
 
 - Internally uses astronomical year numbering:
   - Year 0 is valid
-  - Year 0 and negative years represent BCE
+  - Year 0 and negative years represent BCE (BC) years (Before the Common Era):
+    BC rather than AD years
 
 ### Precision
 
@@ -108,7 +109,7 @@ Represents time as a continuous fractional count of days.
 ### Notes
 
 - This is not the standard astronomical Modified Julian Date (MJD)
-- The term “modified” refers only to midnight-based day boundary
+  - It's "Modified" in that its time origin is midnight instead of noon.
 - Internally uses astronomical year numbering:
   - Year 0 exists
   - Year 0 and negative years represent BCE
@@ -182,9 +183,12 @@ Calendar <=> Clock
 
 The implementation uses astronomical year numbering:
 
-- Year 1  = 1 CE
-- Year 0  = 1 BCE
-- Year -1 = 2 BCE
+- Year 1  = 1 CE  (AD 1)
+- Year 0  = 1 BCE (1 BC)
+- Year -1 = 2 BCE (2 BC)
+
+(CE, the Common Era, is the same as AD. BCE, Before the Common Era, is the
+same as BC.)
 
 This differs from traditional historical notation, which has no year 0.
 
@@ -205,3 +209,6 @@ It verifies:
 - round-trip conversion accuracy
 - correct handling of negative years
 - correct behavior across the 1582 calendar transition
+
+---
+[Back](./REFERENCE.md)

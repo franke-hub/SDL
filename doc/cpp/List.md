@@ -1,13 +1,13 @@
 <!-- -------------------------------------------------------------------------
 //
-//       Copyright (c) 2023-2025 Frank Eskesen.
+//       Copyright (c) 2023-2026 Frank Eskesen.
 //
 //       This file is free content, distributed under cc by-sa version 4.0
 //       with attribution required.
 //       (See accompanying file LICENSE.BY_SA-4.0 or the original contained
 //       within https://creativecommons.org/licenses/by-sa/4.0/us/legalcode)
 //
-// SPDX-License-Identifier: CC-BY-4.0
+// SPDX-License-Identifier: CC-BY-SA-4.0
 //----------------------------------------------------------------------------
 //
 // Title-
@@ -17,7 +17,7 @@
 //       List.h reference manual
 //
 // Last change date-
-//       2025/10/05
+//       2026/11/06
 //
 -------------------------------------------------------------------------- -->
 ###### Defined in header <pub/List.h>
@@ -25,23 +25,19 @@
 
 | Class             | Description
 | :---------------- | :--------------------------------------------------- |
-| [AI_list<T>](#AI_list)     | Atomic Insert singly linked list |
-| [DHDL_list<T>](#DHDL_list) | Doubly Headed Doubly Linked list |
-| [DHDL_sort<T>](#DHDL_sort) | Doubly Headed Doubly Linked sortable list |
-| [DHSL_list<T>](#DHSL_list) | Doubly Headed Singly Linked list |
-| [SHSL_list<T>](#SHSL_list) | Singly Headed Singly Linked list |
-| [List<T>](#DHDL_list)      | Alias for DHDL_list |
-| [Sort<T>](#DHDL_sort)      | Alias for DHDL_sort |
+| [AI_list\<T>](#AI_list)     | Atomic Insert singly linked list |
+| [DHDL_list\<T>](#DHDL_list) | Doubly Headed Doubly Linked list |
+| [DHDL_sort\<T>](#DHDL_sort) | Doubly Headed Doubly Linked sortable list |
+| [DHSL_list\<T>](#DHSL_list) | Doubly Headed Singly Linked list |
+| [SHSL_list\<T>](#SHSL_list) | Singly Headed Singly Linked list |
+| [List\<T>](#DHDL_list)      | Alias for DHDL_list |
+| [Sort\<T>](#DHDL_sort)      | Alias for DHDL_sort |
 
 ** <a id="Link_Classes">Table 1: Link Classes</a> **
 
 ##### <a id="pub_v_std_list">Differences between pub::List and std::List </a>
 
-
-
-
-
-Unlike std::List<T>, pub::List<T> elements are links, not copies.
+Unlike std::List\<T>, pub::List\<T> elements are links, not copies.
 The various List types do not *own* the Link objects; they only control their
 position on a List.
 
@@ -49,32 +45,28 @@ Advantages:
 - List handling is optimized, especially when copying is expensive.
 
 Disdvantages:
-- Since pub::List classes do not *own* List<T>::Link objects it becomes the
+- Since pub::List classes do not *own* List\<T>::Link objects it becomes the
 application's responsibility to create and delete them.
 (While this is similar to that of a std::list<T*>, accessing a
-pub::List<T>::Link requires one less load operation.)
+pub::List\<T>::Link requires one less load operation.)
 
 Differences:
-- ++pub::List<T>::end() == pub::List<T>::end()
-- ++std::list<T>::end() == std::list<T>::begin()
-</br>
-- --pub::List<T>::end() == pub::List<T>::end()
-- --std::list<T>::end() == std::list<T>::rbegin()
-</br>
-- --pub::List<T>::begin() == pub::List<T>::end()
-- --std::list<T>::begin() == std::list<T>::rend()
-- Methods *List<T>::end() and List<T>::end()-> throw an exception rather than
+- ++pub::List\<T>::end() == pub::List\<T>::end()
+- ++std::list\<T>::end() == std::list\<T>::begin()
+- --pub::List\<T>::end() == pub::List\<T>::end()
+- --std::list\<T>::end() == std::list\<T>::rbegin()
+- --pub::List\<T>::begin() == pub::List\<T>::end()
+- --std::list\<T>::begin() == std::list\<T>::rend()
+- Methods *List\<T>::end() and List\<T>::end()-> throw an exception rather than
 act in an undefined manner.
-</br>
 - pub::AI_list provides a lock-free atomic insertion capability not available
 in std::list.
-</br>
 - std::list has methods not available in pub::List. It handle arrays extremely
 well.
 
 Notes:
-- pub::List<T>::Link construction and destruction is *always* an application's
-responsibility. For example, pub::~List<T> does nothing.
+- pub::List\<T>::Link construction and destruction is *always* an application's
+responsibility. For example, pub::~List\<T> does nothing.
 - For all List classes, the is_coherent and is_on_list methods run in linear
 linear time, examining the entire list.
 However, is_coherent reports FALSE should a List contains more than an
@@ -198,3 +190,6 @@ The DHDL_sort duplicates all functions of DHDL_list, adding the sort method.
 | [lifo](./pub_list-SHSL.md#lifo) | LIFO order link insertion |
 | [remq](./pub_list-SHSL.md#remq) | Remove TAIL element from the List. |
 | [reset](./pub_list-SHSL.md#reset) | Empty the List, returning the head link. |
+
+---
+[Back](./REFERENCE.md)

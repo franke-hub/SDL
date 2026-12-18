@@ -1,13 +1,13 @@
 <!-- -------------------------------------------------------------------------
 //
-//       Copyright (c) 2023 Frank Eskesen.
+//       Copyright (c) 2023-2026 Frank Eskesen.
 //
 //       This file is free content, distributed under cc by-sa version 4.0
 //       with attribution required.
 //       (See accompanying file LICENSE.BY_SA-4.0 or the original contained
 //       within https://creativecommons.org/licenses/by-sa/4.0/us/legalcode)
 //
-// SPDX-License-Identifier: CC-BY-4.0
+// SPDX-License-Identifier: CC-BY-SA-4.0
 //----------------------------------------------------------------------------
 //
 // Title-
@@ -17,11 +17,11 @@
 //       diag-shared_ptr.h reference manual
 //
 // Last change date-
-//       2023/12/13
+//       2026/11/06
 //
 -------------------------------------------------------------------------- -->
-## std::pub_diag::debug_ptr<T>
-## std::pub_diag::dweak_ptr<T>
+## std::pub_diag::debug_ptr\<T>
+## std::pub_diag::dweak_ptr\<T>
 ## std::pub_diag::make_debug(Args&&...)
 \#include <pub/diag-shared_ptr.h>
 
@@ -133,3 +133,6 @@ by the compiler before any other DEV library include.
 - For dependency control, all (source and include) DEV library files that
 include DEV files use `#include "dev/include-file.h"` rather than
 `#include <dev/include-file.h>`.
+
+---
+[Back](./REFERENCE.md)

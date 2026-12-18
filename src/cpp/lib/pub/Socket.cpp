@@ -17,7 +17,7 @@
 //       Socket method implementations.
 //
 // Last change date-
-//       2026/06/28
+//       2026/10/17
 //
 //----------------------------------------------------------------------------
 #ifndef _GNU_SOURCE
@@ -26,7 +26,7 @@
 
 #define OPENSSL_API_COMPAT 30000    // Deprecate OSSL functions < 3.0.0
 
-#include <mutex>                    // For std::lock_guard, ...
+#include <mutex>                    // For std::mutex, std::lock_guard, ...
 #include <new>                      // For std::bad_alloc
 #include <stdexcept>                // For std::runtime_error
 #include <cassert>                  // For assert
@@ -50,7 +50,6 @@
 #include <pub/Data.h>               // For namespace pub::data
 #include <pub/Debug.h>              // For debugging
 #include <pub/Must.h>               // For pub::must::malloc
-#include <pub/mutex.h>              // For pub::mutex
 #include "pub/Socket.h"             // For pub::Socket, implemented
 #include <pub/Tokenizer.h>          // For pub::Tokenizer
 #include "pub/Trace.h"              // For pub::Trace
@@ -73,7 +72,7 @@ typedef Socket::sockaddr_x          sockaddr_x;
 enum
 {  HCDM= false                      // Hard Core Debug Mode?
 ,  IODM= false                      // I/O Debug Mode?
-,  IOEM= true                       // I/O error Debug Mode?
+,  IOEM= false                      // I/O error Debug Mode?
 ,  VERBOSE= 1                       // Verbosity, higher is more verbose
 
 ,  USE_CHECKING= true               // Use internal cross-checking?
@@ -348,8 +347,7 @@ std::string
 //
 //----------------------------------------------------------------------------
    Socket::Socket( void )           // Constructor
-:  Object()
-,  h_select([](int) {})             // Default (NOP) event handler
+:  h_select([](int) {})             // Default (NOP) event handler
 ,  host_addr(), peer_addr()
 {  if( HCDM )
      debugh("Socket(%p)::Socket()\n", this);
@@ -363,7 +361,6 @@ std::string
 
    Socket::Socket(                  // Copy constructor
      const Socket&     that)        // Source Socket
-:  Object()
 {  if( HCDM )
      debugh("Socket(%p)::Socket(%p)\n", this, &that);
 
@@ -435,11 +432,11 @@ void
 //
 // Method-
 //       Socket::debug
-//       Socket::trace
+//       Socket::debug_io
 //
 // Purpose-
 //       Diagnostic display
-//       Trace socket operation message
+//       Socket operation debug message
 //
 //----------------------------------------------------------------------------
 void
@@ -455,7 +452,7 @@ void
 }
 
 void
-   Socket::trace(                   // Trace socket operation
+   Socket::debug_io(                // Socket operation debug message
      int               line,        // For this source code line
      const char*       fmt,         // Format string
                        ...)         // The PRINTF argument list
@@ -608,7 +605,7 @@ Socket*                             // The new connection Socket
    sockaddr_storage peeraddr;
    socklen_t peersize= sizeof(peeraddr);
    int client= ::accept(handle, (sockaddr*)&peeraddr, &peersize);
-   if( IODM ) trace(__LINE__, "%d= accept", client);
+   if( IODM ) debug_io(__LINE__, "%d= accept", client);
    if( client < 0 )
      return nullptr;
 
@@ -642,7 +639,7 @@ int                                 // Return code (0 OK)
      debugh("Socket(%p)::bind(%p,%d)\n", this, hostaddr, hostsize);
 
    int rc= ::bind(handle, hostaddr, hostsize);
-   if( IODM ) trace(__LINE__, "%d= bind(%d)", rc, handle);
+   if( IODM ) debug_io(__LINE__, "%d= bind(%d)", rc, handle);
    if( rc == 0 ) {
      host_size= hostsize;
      host_addr.copy(hostaddr, hostsize);
@@ -728,7 +725,8 @@ int                                 // Return code (0 OK)
 
    int rc= ::connect(handle, peeraddr, peersize);
    if( IODM )
-     trace(__LINE__, "%d= connect(%d,%p,%d)", rc, handle, peeraddr, peersize);
+     debug_io(__LINE__, "%d= connect(%d,%p,%d)"
+                      , rc, handle, peeraddr, peersize);
 
    if( rc == 0 ) {
      peer_size= peersize;
@@ -739,8 +737,8 @@ int                                 // Return code (0 OK)
      if( rc == 0 )
        host_addr.copy((sockaddr*)&hostaddr, hostsize);
      else
-       debugf("%4d %d= getsockname(...) %d:%s\n", __LINE__, rc
-             , errno, strerror(errno));
+       fprintf(stderr, "%4d %d= getsockname(...) %d:%s\n", __LINE__, rc
+                     , errno, strerror(errno));
 
      if( HCDM )
        debugf("%4d HCDM %d= getsockname(%s,%d) %d:%s\n", __LINE__, rc
@@ -784,7 +782,7 @@ int                                 // Return code, 0 expected
 
    int rc= ::listen(handle, SOMAXCONN); // Wait for new connection
    if( rc && IODM ) {               // If listen failure
-     trace(__LINE__, "%d= listen()", rc);
+     debug_io(__LINE__, "%d= listen()", rc);
      display_ERR();
    }
 
@@ -816,7 +814,7 @@ int                                 // Return code, 0 OK
          || size_t(*size) <= (nps.size()+offsetof(sockaddr_un, sun_path)) ) {
        errno= EINVAL;
        if( IOEM )
-         trace(__LINE__, "'%s' AF_UNIX name too long", s2c(nps));
+         debug_io(__LINE__, "'%s' AF_UNIX name too long", s2c(nps));
        return -1;
      }
 
@@ -834,13 +832,15 @@ int                                 // Return code, 0 OK
        if( C == ':' )
          break;
 
-       debugf("Socket::name_to_addr(%s) invalid port number\n", nps.c_str());
+       fprintf(stderr, "Socket::name_to_addr(%s) invalid port number\n"
+                     , nps.c_str());
        errno= EINVAL;
        return EINVAL;
      }
    }
    if( x == 0 && nps[0] != ':' ) {
-     debugf("Socket::name_to_addr(%s) missing ':' delimiter\n", nps.c_str());
+     fprintf(stderr, "Socket::name_to_addr(%s) missing ':' delimiter\n"
+                   , nps.c_str());
      errno= EINVAL;
      return EINVAL;
    }
@@ -865,10 +865,10 @@ int                                 // Return code, 0 OK
    // Select the first matching entry returned by getaddrinfo
    addrinfo* info= nullptr;         // Resultant info
    int rc= getaddrinfo(s2c(name), s2c(port), nullptr, &info);
-   if( IODM ) trace(__LINE__, "%d= getaddrinfo(%s)", rc, s2c(nps));
+   if( IODM ) debug_io(__LINE__, "%d= getaddrinfo(%s)", rc, s2c(nps));
    if( rc ) {                       // If unable to get addrinfo
      if( IOEM )
-       trace(__LINE__, "'%s' name:port invalid/unknown", s2c(nps));
+       debug_io(__LINE__, "'%s' name:port invalid/unknown", s2c(nps));
      *size= 0;
      errno= EINVAL;
      rc= -1;
@@ -994,7 +994,7 @@ int                                 // Return code, 0 OK
      errno= EBADF;
    else {
      rc= ::shutdown(handle, how);
-     if( IODM ) trace(__LINE__, "%d= shutdown(%d)", rc, how);
+     if( IODM ) debug_io(__LINE__, "%d= shutdown(%d)", rc, how);
    }
 
    return rc;
@@ -1015,10 +1015,9 @@ ssize_t                             // Number of bytes read
      size_t            size)        // Data length
 {
    ssize_t L= ::read(handle, (char*)addr, size);
-   if( IODM ) trace(__LINE__, "%zd= read()", L);
+   if( IODM ) debug_io(__LINE__, "%zd= read()", L);
 
    if( USE_ITRACE && VERBOSE && L >= 0 ) {
-     Trace::trace(".SOK", __LINE__, "This is a test");
      Trace::io_trace(".SOK", "<<RD", this, i2v(handle), addr, L);
    }
 
@@ -1040,7 +1039,7 @@ ssize_t                             // Number of bytes sent
      size_t            size)        // Data length
 {
    ssize_t L= ::write(handle, (char*)addr, size);
-   if( IODM ) trace(__LINE__, "%zd= write()", L);
+   if( IODM ) debug_io(__LINE__, "%zd= write()", L);
 
    if( USE_ITRACE && VERBOSE && L >= 0 ) {
      Trace::io_trace(".SOK", ">>WR", this, i2v(handle), (char*)addr, L);
@@ -1066,7 +1065,7 @@ ssize_t                             // Number of bytes read
      int               flag)        // Receive options
 {
    ssize_t L= ::recv(handle, addr, size, flag);
-   if( IODM ) trace(__LINE__, "%zd= recv()", L);
+   if( IODM ) debug_io(__LINE__, "%zd= recv()", L);
 
    if( USE_ITRACE && VERBOSE && L >= 0 ) {
      Trace::io_trace(".SOK", "RECV", this, i2v(handle), addr, L);
@@ -1084,7 +1083,7 @@ ssize_t                             // The number of bytes read
      socklen_t*        peer_size)   // Source peer address length
 {
    ssize_t L= ::recvfrom(handle, addr, size, flag, peer_addr, peer_size);
-   if( IODM ) trace(__LINE__, "%zd= recvfrom()", L);
+   if( IODM ) debug_io(__LINE__, "%zd= recvfrom()", L);
 
    if( USE_ITRACE && VERBOSE && L >= 0 ) {
      Trace::io_trace(".SOK", "FRCV", this, i2v(handle), addr, L);
@@ -1099,7 +1098,7 @@ ssize_t                             // The number of bytes received
      int               flag)        // Send options
 {
    ssize_t L= ::recvmsg(handle, msg, flag);
-   if( IODM ) trace(__LINE__, "%zd= recvmsg()", L);
+   if( IODM ) debug_io(__LINE__, "%zd= recvmsg()", L);
 
    if( USE_ITRACE && VERBOSE && L >= 0 ) {
      void* addr= msg->msg_iov[0].iov_base;
@@ -1130,7 +1129,7 @@ ssize_t                             // Number of bytes sent
      int               flag)        // Transmit options
 {
    ssize_t L= ::send(handle, addr, size, flag);
-   if( IODM ) trace(__LINE__, "%zd= send()", L);
+   if( IODM ) debug_io(__LINE__, "%zd= send()", L);
 
    if( USE_ITRACE && VERBOSE && L >= 0 ) {
      Trace::io_trace(".SOK", "SEND", this, i2v(handle), addr, L);
@@ -1145,7 +1144,7 @@ ssize_t                             // The number of bytes written
      int               flag)        // Send options
 {
    ssize_t L= ::sendmsg(handle, msg, flag);
-   if( IODM ) trace(__LINE__, "%zd= sendmsg()", L);
+   if( IODM ) debug_io(__LINE__, "%zd= sendmsg()", L);
 
    if( USE_ITRACE && VERBOSE && L >= 0 ) {
      void* addr= msg->msg_iov[0].iov_base;
@@ -1174,7 +1173,7 @@ ssize_t                             // The number of bytes written
      }
    }
    ssize_t L= ::sendto(handle, addr, size, flag, peeraddr, peersize);
-   if( IODM ) trace(__LINE__, "%zd= sendto()", L);
+   if( IODM ) debug_io(__LINE__, "%zd= sendto()", L);
 
    if( USE_ITRACE && VERBOSE && L >= 0 ) {
      Trace::io_trace(".SOK", "SND2", this, i2v(handle), addr, L);
@@ -1253,11 +1252,11 @@ SSL_socket&                         // (Always *this)
 //
 // Method-
 //       SSL_socket::debug
-//       SSL_socket::trace
+//       SSL_socket::debug_io
 //
 // Purpose-
 //       Diagnostic display
-//       Trace socket operation message
+//       SSL_Socket operation debug message
 //
 //----------------------------------------------------------------------------
 void
@@ -1270,7 +1269,7 @@ void
 }
 
 void
-   SSL_socket::trace(               // Trace SSL_socket operation
+   SSL_socket::debug_io(            // SSL_socket operation debug message
      int               line,        // For this source code line
      const char*       fmt,         // Format string
                        ...) const   // The PRINTF argument list
@@ -1313,7 +1312,7 @@ Socket*                             // The new connection SSL_socket
    sockaddr_storage peeraddr;
    socklen_t peersize= sizeof(peeraddr);
    int client= ::accept(handle, (sockaddr*)&peeraddr, &peersize);
-   if( IODM ) trace(__LINE__, "%d= accept", client);
+   if( IODM ) debug_io(__LINE__, "%d= accept", client);
    if( client < 0 )
      return nullptr;
 
@@ -1323,7 +1322,7 @@ Socket*                             // The new connection SSL_socket
    peer_size= peersize;
 
    result->ssl= SSL_new(ssl_ctx);
-   if( IODM ) trace(__LINE__, "%p= SSL_new", result->ssl);
+   if( IODM ) debug_io(__LINE__, "%p= SSL_new", result->ssl);
    if( result->ssl == nullptr ) {
      display_ERR();
      delete result;
@@ -1333,7 +1332,7 @@ Socket*                             // The new connection SSL_socket
    SSL_set_mode(result->ssl, SSL_MODE_AUTO_RETRY);
 
    int rc= SSL_accept(result->ssl);
-   if( IODM ) trace(__LINE__, "%d= SSL_accept", rc);
+   if( IODM ) debug_io(__LINE__, "%d= SSL_accept", rc);
    if( rc != 1 ) {
      if( IOEM ) {                   // (May need to pass error info to user)
        char buff[256];
@@ -1374,7 +1373,7 @@ int                                 // Return code (0 OK)
    int rc= Socket::connect(peer_addr, peer_size); // Create the connection
    if( rc == 0 ) {
      ssl= SSL_new(ssl_ctx);
-     if( IODM ) trace(__LINE__, "%p= SSL_new", ssl);
+     if( IODM ) debug_io(__LINE__, "%p= SSL_new", ssl);
      if( ssl == nullptr ) {
        display_ERR();
        throw std::runtime_error("SSL_new failure"); // (SHOULD NOT OCCUR)
@@ -1383,7 +1382,7 @@ int                                 // Return code (0 OK)
 
      SSL_set_fd(ssl, handle);
      rc= SSL_connect(ssl);
-     if( IODM ) trace(__LINE__, "%d= SSL_connect(%p)", rc, ssl);
+     if( IODM ) debug_io(__LINE__, "%d= SSL_connect(%p)", rc, ssl);
      if( SSL_connect(ssl) < 0 ) {
        display_ERR();
        throw std::runtime_error("SSL_connect failure"); // (SHOULD NOT OCCUR)
@@ -1410,7 +1409,7 @@ ssize_t                             // Number of bytes read
      size_t            size)        // Data length
 {
    ssize_t L= SSL_read(ssl, addr, size);
-   if( IODM ) trace(__LINE__, "%zd= SSL_read()", L);
+   if( IODM ) debug_io(__LINE__, "%zd= SSL_read()", L);
 
    if( USE_ITRACE && VERBOSE && L >= 0 ) {
      Trace::io_trace(".SSL", "<<RD", this, i2v(handle), addr, L);
@@ -1434,7 +1433,7 @@ ssize_t                             // Number of bytes sent
      size_t            size)        // Data length
 {
    ssize_t L= SSL_write(ssl, addr, size);
-   if( IODM ) trace(__LINE__, "%zd= SSL_write()", L);
+   if( IODM ) debug_io(__LINE__, "%zd= SSL_write()", L);
 
    if( USE_ITRACE && VERBOSE && L >= 0 ) {
      Trace::io_trace(".SSL", ">>WR", this, i2v(handle), addr, L);

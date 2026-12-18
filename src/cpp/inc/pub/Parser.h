@@ -1,6 +1,6 @@
 //----------------------------------------------------------------------------
 //
-//       Copyright (c) 2020-2022 Frank Eskesen.
+//       Copyright (c) 2020-2026 Frank Eskesen.
 //
 //       This file is free content, distributed under the Lesser GNU
 //       General Public License, version 3.0.
@@ -17,7 +17,7 @@
 //       Simple parameter file parser.
 //
 // Last change date-
-//       2022/09/02
+//       2026/12/17
 //
 // Notes-
 //       An parameter file consists of section name declarations:
@@ -57,7 +57,7 @@ class Parser {
 //----------------------------------------------------------------------------
 // Parser::Structures
 //----------------------------------------------------------------------------
-protected:
+public:
 struct Parameter : public List<Parameter>::Link {
 std::string            parm_name;   // The Parameter's name
 std::string            parm_value;  // The Parameter's value
@@ -98,7 +98,16 @@ void
 // Internal methods
 //----------------------------------------------------------------------------
 protected:
-void error(size_t, const char*);    // Handle error
+void
+   error(                           // Handle error
+     size_t            line,        // Caller's line number
+     const char*       mess);       // Error message
+
+void
+   update(                          // Update or insert parameter
+     Section*          sect,        // For this section
+     std::string       parm_name,   // And this parameter name
+     std::string       parm_value); // And this parameter value
 
 //----------------------------------------------------------------------------
 //
@@ -110,8 +119,7 @@ void error(size_t, const char*);    // Handle error
 //
 // Return code values-
 //       =0 Successful, no parsing errors.
-//       >0 Parse error count (Messages written to stderr)
-//       <0 Failure reading file
+//       >0 Parse error count (Error messages written to stderr)
 //
 // Implementation notes-
 //       A nullptr file_name resets the Parser and always returns 0.
@@ -182,6 +190,33 @@ const char*                         // The parameter value
      std::string       sect,        // The section name
      std::string       parm) const  // The parameter name
 {  return get_value(sect.c_str(), parm.c_str()); }
+
+//----------------------------------------------------------------------------
+//
+// Method-
+//       Parser::locate(const char*)
+//       Parser::locate(const Section*, const std::string&)
+//       Parser::locate(const char*, const std::string&)
+//
+// Purpose-
+//       Locate a Section.
+//       Locate a Parameter.
+//       Locate a Parameter.
+//
+//----------------------------------------------------------------------------
+Section*                            // The associated Section
+   locate(                          // Locate Section
+     const char*       sect_name);  // For this section name
+
+Parameter*                          // The associated Parameter
+   locate(                          // Locate Parameter
+     const Section*    section,     // For this Section
+     const std::string&parm_name);  // And this parameter name
+
+Parameter*                          // The Parameter
+   locate(                          // Locate Parameter
+     const char*       sect_name,   // For this section name
+     const std::string&parm_name);  // And this parameter name
 }; // class Parser
 _LIBPUB_END_NAMESPACE
 #endif // LIBPUB_PARSER_H_INCLUDED
