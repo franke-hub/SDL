@@ -17,7 +17,7 @@
 //       Contains brief descriptions of project commits.
 //
 // Last change date-
-//       2026/09/28
+//       2026/12/17
 //
 //------------------------------------------------------------------------ -->
 <!-- --------------------------------------------------------------------- -->
@@ -1149,7 +1149,7 @@ derived from temporary std::string objects)
 - ~/src/cpp/lib/gui/Test/TestBuff.cpp
   - Changed window size test to expose an error condition
 
-### <a id="last-change">2026/09/05 maint/trunk</a>
+### 2026/09/05 maint/trunk
 PUB Library: Claude AI inspection report changes
 - ~/doc/cpp/pub_correctness_review.md: Claude's inspection report.
 - ~/doc/cpp/REFERENCE.md: Added link to Claude's inspection report.
@@ -1157,3 +1157,56 @@ PUB Library: Claude AI inspection report changes
 - ~/src/cpp/lib/pub/Hardware.cpp: Fixed fallback version of getTSC method.
 - ~/src/cpp/lib/pub/Test/Test_num.cpp: Fixed include for pub/Random.h.
 - ~/doc/cpp/pub_correctness_review.md: Claude's inspection report
+
+### <a id="last-change">2026/12/17 maint/trunk</a>
+- ~/src/cpp/Clone: Removed transfer size "optimization"
+  - Optimization didn't affect Cygwin, but significantly slowed Linux version
+- ~/src/cpp/lib/pub/Socket.cpp: Use fprintf(stderr rather than debugf
+- Miscellaneous small fixes and comment corrections
+- Only use pub::mutex where lock obtained and released by different Threads
+  - ~/src/cpp/inc/dev/Client.h
+  - ~/src/cpp/inc/dev/Listen.h
+  - ~/src/cpp/inc/dev/Server.h
+  - ~/src/cpp/inc/dev/StreamSet.h
+  - ~/src/cpp/inc/pub/Socket.h
+  - ~/src/cpp/lib/dev/Client.cpp
+  - ~/src/cpp/lib/dev/Listen.cpp
+  - ~/src/cpp/lib/dev/Server.cpp
+  - ~/src/cpp/lib/dev/StreamSet.cpp
+  - ~/src/cpp/lib/dev/Test/T_Stream.cpp
+  - ~/src/cpp/lib/dev/Test/T_Stream.hpp
+  - ~/src/cpp/lib/pub/Console.cpp
+  - ~/src/cpp/lib/pub/Socket.cpp
+  - ~/src/cpp/lib/pub/Thread.cpp
+  - ~/src/cpp/lib/pub/diag-shared_ptr.cpp
+- ~/src/cpp/lib/pub/Parser.cpp: Logic updates
+  - ~/src/cpp/inc/pub/Parser.h
+  - ~/src/cpp/lib/pub/Test/Test_parser.cpp
+  - ~/src/cpp/lib/pub/Test/script/inp/parser.inp: Added regression tests
+  - ~/src/cpp/lib/pub/Test/script/out/parser.err: Added regression tests
+  - ~/src/cpp/lib/pub/Test/script/out/parser.out: Added regression tests
+- ~/src/cpp/lib/pub/Tokenizer.cpp: Logic update: Delimiters disable quotes
+- ~/src/cpp/lib/pub/utility.cpp: Logic updates
+  - ~/src/cpp/lib/pub/Test/Quick.cpp: Added regression tests
+- ~/doc/cpp/: Documentation updates
+  - ~/doc/cpp/Dictionary.md
+  - ~/doc/cpp/Dispatch.md
+  - ~/doc/cpp/List.md
+  - ~/doc/cpp/Multi-threading.md
+  - ~/doc/cpp/Must.md
+  - ~/doc/cpp/Named.md
+  - ~/doc/cpp/Parser.md
+  - ~/doc/cpp/Properties.md
+  - ~/doc/cpp/REFERENCE.md
+  - ~/doc/cpp/Signals.md
+  - ~/doc/cpp/Time-reference.md
+  - ~/doc/cpp/Tokenizer.md
+  - ~/doc/cpp/Utf.md
+  - ~/doc/cpp/diag-shared_ptr.md
+  - ~/doc/cpp/pub_disp-disp.md
+  - ~/doc/cpp/pub_disp-item.md
+  - ~/doc/cpp/pub_disp-task.md
+  - ~/doc/cpp/pub_latch-XCL.md
+  - ~/doc/cpp/pub_list-DHDL.md
+  - ~/doc/cpp/pub_signals.md
+  - ~/doc/cpp/utility.md
