@@ -17,7 +17,7 @@
 //       Contains brief descriptions of project commits.
 //
 // Last change date-
-//       2026/12/17
+//       2026/12/18
 //
 //------------------------------------------------------------------------ -->
 <!-- --------------------------------------------------------------------- -->
@@ -1158,7 +1158,7 @@ PUB Library: Claude AI inspection report changes
 - ~/src/cpp/lib/pub/Test/Test_num.cpp: Fixed include for pub/Random.h.
 - ~/doc/cpp/pub_correctness_review.md: Claude's inspection report
 
-### <a id="last-change">2026/12/17 maint/trunk</a>
+### 2026/12/17 maint/trunk
 - ~/src/cpp/Clone: Removed transfer size "optimization"
   - Optimization didn't affect Cygwin, but significantly slowed Linux version
 - ~/src/cpp/lib/pub/Socket.cpp: Use fprintf(stderr rather than debugf
@@ -1210,3 +1210,5 @@ PUB Library: Claude AI inspection report changes
   - ~/doc/cpp/pub_list-DHDL.md
   - ~/doc/cpp/pub_signals.md
   - ~/doc/cpp/utility.md
+### <a id="last-change">2026/12/18 maint/trunk</a>
+- ~/doc/cpp/Parser.md: Updated to reflect Parser.cpp changes
